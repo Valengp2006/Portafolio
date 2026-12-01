@@ -5,12 +5,12 @@ import type { L } from "./index";
 
 export const meta = {
   siteTitle: {
-    es: "Valentina Garzón — Diseño UX/UI y de producto",
-    en: "Valentina Garzón — UX/UI & Product Design",
+    es: "Valentina Garzón — Diseño de experiencias interactivas e inmersivas",
+    en: "Valentina Garzón — Interactive and Immersive Experience Design",
   },
   description: {
-    es: "Portafolio de Valentina Garzón Pérez: diseño UX/UI y de producto con enfoque en experiencias interactivas para marcas, patrimonio cultural y problemáticas sociales.",
-    en: "Portfolio of Valentina Garzón Pérez: UX/UI and product design focused on interactive experiences for brands, cultural heritage and social issues.",
+    es: "Portafolio de Valentina Garzón Pérez: diseño de experiencias interactivas e inmersivas para marcas, patrimonio cultural y problemáticas sociales.",
+    en: "Portfolio of Valentina Garzón Pérez: interactive and immersive experience design for brands, cultural heritage and social issues.",
   },
 } satisfies Record<string, L | Record<string, string>>;
 
@@ -76,8 +76,12 @@ export const home = {
   title: meta.siteTitle,
   eyebrow: { es: "Portafolio", en: "Portfolio" },
   h1: {
-    es: "Diseño UX/UI y de producto para experiencias interactivas",
-    en: "UX/UI & product design for interactive experiences",
+    es: "Diseño de experiencias interactivas e inmersivas",
+    en: "Interactive and Immersive Experience Design",
+  },
+  tagline: {
+    es: "Narrativa, UX/UI e investigación de usuarios: del concepto al prototipo",
+    en: "Narrative, UX/UI and user research: from concept to prototype",
   },
   name: "Valentina Garzón Pérez",
   role: {
@@ -86,8 +90,8 @@ export const home = {
     en: "Digital Entertainment Design Engineering · 7th semester · UPB, Medellín",
   },
   bio: {
-    es: "Diseño productos y experiencias digitales a partir de la investigación: entiendo a las personas, defino el problema y lo llevo a prototipos que se pueden probar. Mi trabajo se mueve entre marcas, patrimonio cultural y problemáticas sociales.",
-    en: "I design digital products and experiences grounded in research: I understand people, define the problem and take it to prototypes that can be tested. My work moves between brands, cultural heritage and social issues.",
+    es: "Diseño experiencias digitales a partir de la investigación: entiendo a las personas, defino el problema y lo llevo a prototipos que se pueden probar. Mi trabajo se mueve entre marcas, patrimonio cultural y problemáticas sociales.",
+    en: "I design digital experiences grounded in research: I understand people, define the problem and take it to prototypes that can be tested. My work moves between brands, cultural heritage and social issues.",
   },
   badge: { es: "Busco prácticas 2027-2", en: "Seeking an internship for 2027-2" },
   ctaProjects: { es: "Ver proyectos", en: "See projects" },

@@ -24,6 +24,7 @@ const [first, ...pair] = featured;
         <div class="hero-info">
           <p class="eyebrow reveal">{home.eyebrow[lang]}</p>
           <h1 class="hero-title reveal">{home.h1[lang]}</h1>
+          <p class="hero-tagline reveal">{home.tagline[lang]}</p>
           <div class="hero-personal reveal">
             <p class="hero-badge">{home.badge[lang]}</p>
             <p class="hero-name">{home.name}</p>
@@ -163,6 +164,13 @@ const [first, ...pair] = featured;
       font-size: 72px; 
       line-height: 72px; 
       color: var(--figma-dark); 
+      margin: 0 0 20px 0; 
+    }
+    .hero-tagline { 
+      font-family: var(--font-inter);
+      font-size: 18px; 
+      line-height: 30px;
+      color: var(--figma-soft); 
       margin: 0 0 42px 0; 
     }
     .hero-personal { display: flex; flex-direction: column; gap: 6px; }
