@@ -5,9 +5,11 @@ export const site = {
   email: "valentinagp2006@gmail.com",
   github: "https://github.com/Valengp2006",
   linkedin: "https://www.linkedin.com/in/valentina-garzon-perez",
-  // CV publicado en public/cv/. El nombre del archivo es el que ve la persona al descargarlo (el PDF también lleva título y autor propios).
-  cv: "cv/CV-Valentina-Garzon-Perez-UX-UI.pdf",
-  cvFilename: "CV-Valentina-Garzon-Perez-UX-UI.pdf",
+  // CV publicado en public/cv/, uno por idioma. El nombre del archivo es el que ve la persona al descargarlo (cada PDF lleva también título y autor propios).
+  cv: {
+    es: "cv/CV-Valentina-Garzon-Perez-UX-UI.pdf",
+    en: "cv/CV-Valentina-Garzon-Perez-UX-UI-EN.pdf",
+  },
   location: "Medellín, Colombia",
   year: 2026,
 };
