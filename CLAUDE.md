@@ -96,9 +96,9 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 - **node_modules** salió del repositorio (se agregó `.gitignore`).
 - **Retrato:** `public/images/valentina.jpg` (foto nueva de Valentina). La portada de Dissonance es la terminal de ATLAS-NET (aportada por Valentina); las de Contemplar lo infinito y Orquesta Corporal siguen siendo provisionales (salen de su propio material).
 
-## Rediseño "experiencia" (solo en la rama `experiencia`, sin publicar)
+## Rediseño "experiencia" (inicio publicado)
 
-- Pedido de Valentina (12-dic-2026), por fases: 1 hero + vía rápida + movimiento reducido (aprobada) · 2 pila 3D de proyectos (aprobada) · 3 detalle (aprobada) · 4 pulido, móvil, Lighthouse y ES/EN (hecha, por revisar). Entregar cada fase con diff y capturas y esperar aprobación. Sin deploy ni merge a `main`.
+- Pedido de Valentina (12-dic-2026), por fases: 1 hero + vía rápida + movimiento reducido (aprobada) · 2 pila 3D de proyectos (aprobada) · 3 detalle (aprobada) · 4 pulido, móvil, Lighthouse y ES/EN (hecha, por revisar). Valentina aprobó publicarlo en `main` el 16-dic-2026.
 - `/es/` y `/en/` muestran `src/views/Experience.astro`; el diseño actual pasa a `/es/clasico/` y `/en/classic/` (`src/views/Home.astro`), sin botón en la barra (pedido de Valentina, 16-dic-2026).
 - Los acentos de las tarjetas (`src/data/experience.ts`) son los del brief y difieren de `color` en `projects.ts` para Dissonance, Orquesta Corporal y Cosmos (por confirmar).
 - Pila 3D (`src/components/ProjectDeck.astro`): pin con ScrollTrigger solo con ancho ≥ 900 px, alto ≥ 560 px y sin movimiento reducido; en el resto es una lista vertical. 
@@ -109,7 +109,7 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 
 ## Estado actual
 
-- 29 páginas generadas (es/en); build sin errores, sin enlaces ni imágenes rotas y con la misma estructura en ambos idiomas.
+- 31 páginas generadas (es/en); build sin errores, sin enlaces ni imágenes rotas y con la misma estructura en ambos idiomas.
 - Reestructura de los 9 proyectos publicada en `main` (27-nov-2026), por pedido de Valentina; las marcas [PENDIENTE] no se muestran en el sitio. Para subir cambios sin desplegar, usar `[skip ci]` en el mensaje del commit. El workflow usa el grupo de concurrencia `pages-2`.
 - Capturas de la web ficticia y del sitio de Dissonance en `public/images/projects/dissonance/` (tomadas de las versiones publicadas).
 
