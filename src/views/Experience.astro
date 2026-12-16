@@ -1,0 +1,195 @@
+---
+// Rediseño "experiencia", fase 1: hero con retrato y cinco tarjetas de proyecto.
+// Todo el contenido está en HTML; el movimiento se añade encima y es opcional.
+import Layout from "../layouts/Layout.astro";
+import ProjectDeck from "../components/ProjectDeck.astro";
+import ProjectSheets from "../components/ProjectSheets.astro";
+import HomeSections from "../components/HomeSections.astro";
+import { heroCards } from "../data/experience";
+import { asset, pagePath, other, type Lang } from "../i18n";
+import { experience, home, meta } from "../i18n/copy";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Layout
+  lang={lang}
+  title={home.title[lang]}
+  description={meta.description[lang]}
+  quickBar
+  selfHref={pagePath(lang, "home")}
+  altHref={pagePath(other(lang), "home")}
+>
+  <main class="xp">
+    <section class="xp-hero" aria-labelledby="xp-title">
+      <div class="xp-head">
+        <h1 id="xp-title">{home.h1[lang]}</h1>
+        <p class="xp-tagline">{home.tagline[lang]}</p>
+        <p class="xp-who"><strong>{home.name}</strong> <span>{home.role[lang]}</span></p>
+        <p class="xp-badge">{home.badge[lang]}</p>
+      </div>
+
+      <div class="xp-stage">
+        <svg class="xp-lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          {heroCards.map((c) => (
+            <path d={`M500 500 C ${500 + (c.x * 10 - 500) * 0.55} 500, ${c.x * 10} ${500 + (c.y * 10 - 500) * 0.35}, ${c.x * 10} ${c.y * 10}`} />
+          ))}
+        </svg>
+
+        <img class="xp-portrait" src={asset("images/experiencia/retrato.webp")} srcset={`${asset("images/experiencia/retrato-440.webp")} 440w, ${asset("images/experiencia/retrato.webp")} 640w`} sizes="(max-width: 719px) 220px, 372px" width="640" height="801" alt={home.portraitAlt[lang]} fetchpriority="high" />
+
+        <ul class="xp-cards" aria-label={experience.cardsLabel[lang]}>
+          {heroCards.map((c) => (
+            <li style={`--x:${c.x}%; --y:${c.y}%; --tilt:${c.tilt}deg; --accent:${c.accent}; --tint:${c.tint};`}>
+              <div class="xp-float" data-depth={c.depth}>
+                <a class="xp-card" href={pagePath(lang, "projects", c.project.slug)}>
+                  <img src={asset(`images/experiencia/${c.slug}.webp`)} srcset={`${asset(`images/experiencia/${c.slug}-280.webp`)} 280w, ${asset(`images/experiencia/${c.slug}.webp`)} 480w`} sizes="(max-width: 719px) 120px, 232px" width="480" height="300" alt="" loading="lazy" decoding="async" />
+                  <span class="xp-card-title">{c.project.title}</span>
+                  <span class="xp-card-tag">{c.project.tags[0][lang]}</span>
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <ProjectDeck lang={lang} />
+    <HomeSections lang={lang} />
+  </main>
+
+  <ProjectSheets lang={lang} />
+</Layout>
+
+<script>
+  // Parallax leve con el mouse. No se carga con movimiento reducido, pantallas táctiles o angostas.
+  const query = window.matchMedia(
+    "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 720px)"
+  );
+
+  async function start() {
+    const { gsap } = await import("gsap");
+    const mm = gsap.matchMedia();
+    mm.add(query.media, () => {
+      const movers = gsap.utils.toArray<HTMLElement>(".xp-float").map((el) => ({
+        depth: Number(el.dataset.depth),
+        x: gsap.quickTo(el, "x", { duration: 0.8, ease: "power3.out" }),
+        y: gsap.quickTo(el, "y", { duration: 0.8, ease: "power3.out" }),
+      }));
+      const move = (e: PointerEvent) => {
+        const dx = e.clientX / window.innerWidth - 0.5;
+        const dy = e.clientY / window.innerHeight - 0.5;
+        movers.forEach((m) => {
+          m.x(dx * -22 * m.depth);
+          m.y(dy * -16 * m.depth);
+        });
+      };
+      window.addEventListener("pointermove", move, { passive: true });
+      return () => window.removeEventListener("pointermove", move);
+    });
+  }
+
+  if (query.matches) start();
+  else query.addEventListener("change", () => start(), { once: true });
+</script>
+
+<style>
+  .xp-hero { padding: clamp(24px, 3.5vh, 56px) clamp(16px, 4vw, 56px) 48px; max-width: 1320px; margin: 0 auto; }
+  .xp-head { text-align: center; }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.5rem, min(5.6vw, 7.4vh), 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    max-width: 15.5em;
+    margin: 0 auto 14px;
+  }
+  .xp-tagline { font-size: clamp(1rem, 1.6vw, 1.125rem); color: var(--ink-soft); margin: 0 0 8px; text-wrap: balance; }
+  .xp-who { font-size: 14px; color: var(--ink-soft); margin: 0 0 10px; }
+  .xp-who strong { color: var(--ink); font-weight: 600; margin-right: 8px; }
+  .xp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #E3F3EC;
+    color: #1E5A44;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .xp-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2E9B6F; }
+
+  /* Escenario: retrato al centro y tarjetas alrededor */
+  .xp-stage { position: relative; height: clamp(500px, calc(100svh - 370px), 640px); margin-top: 12px; }
+  .xp-lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+  .xp-lines path { stroke: var(--ink-muted); stroke-width: 1; opacity: 0.55; vector-effect: non-scaling-stroke; }
+  .xp-portrait {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(34%, clamp(316px, calc((100svh - 370px) * 0.67), 372px));
+    height: auto;
+    border-radius: 999px 999px 24px 24px;
+    box-shadow: 0 30px 60px -30px rgba(31, 27, 22, 0.35);
+  }
+  .xp-cards { list-style: none; margin: 0; padding: 0; }
+  .xp-cards li {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: clamp(164px, min(18vw, 23vh), 232px);
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
+  .xp-card {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 22px 40px -24px rgba(31, 27, 22, 0.35);
+    rotate: var(--tilt);
+  }
+  .xp-card img { width: 100%; height: auto; border-radius: 10px; background: var(--tint); }
+  .xp-card-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(15px, 1.5vw, 19px); line-height: 1.25; margin: 10px 4px 6px; }
+  .xp-card-tag {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 4px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--tint);
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .xp-card-tag::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .xp-card:hover { border-color: var(--accent); }
+  .xp-card:focus-visible { outline: 3px solid var(--accent); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .xp-card { transition: translate 0.25s ease, rotate 0.25s ease; }
+    .xp-card:hover, .xp-card:focus-visible { translate: 0 -6px; rotate: 0deg; }
+  }
+
+  /* Móvil: retrato y lista vertical, sin líneas */
+  @media (max-width: 719px) {
+    .xp-who strong { display: block; margin: 0 0 2px; }
+    .xp-stage { height: auto; margin-top: 32px; }
+    .xp-lines { display: none; }
+    .xp-portrait { position: static; display: block; transform: none; width: min(52%, 220px); margin: 0 auto 20px; }
+    .xp-cards { display: flex; gap: 12px; margin: 0 -16px; padding: 4px 16px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
+    .xp-cards li { position: static; flex: 0 0 132px; width: auto; transform: none; scroll-snap-align: start; }
+    .xp-card { height: 100%; rotate: none; padding: 6px 6px 10px; box-shadow: 0 14px 24px -18px rgba(31, 27, 22, 0.4); }
+    .xp-card img { aspect-ratio: 4 / 3; object-fit: cover; }
+    .xp-card-title { font-size: 14px; margin: 8px 2px 0; }
+    .xp-card-tag { display: none; }
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+// Fase 4: Sobre mí, Servicios y Contacto en el inicio, con los mismos textos de sus páginas.
+import { about, services, contact } from "../i18n/copy";
+import { heroCards } from "../data/experience";
+import { asset, type Lang } from "../i18n";
+import { site } from "../data/site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const awards = heroCards.flatMap(({ project }) => (project.awards ?? []).map((a) => ({ ...a, project: project.title })));
+---
+<section class="home about" id="sobre-mi" aria-labelledby="about-title">
+  <div class="inner">
+    <p class="kicker">{about.eyebrow[lang]}</p>
+    <h2 id="about-title">{about.h1[lang]}</h2>
+    <div class="about-body">
+      {about.body[lang].map((para) => <p>{para}</p>)}
+    </div>
+
+    <h3 class="sub">{about.skillsEyebrow[lang]}</h3>
+    <div class="skills">
+      {about.skillGroups.map((g) => (
+        <div class="skill">
+          <h4>{g.title[lang]}</h4>
+          <ul>
+            {g.items.map((it) => (
+              <li>{it.name[lang]}{"level" in it && it.level && <span> · {it.level[lang]}</span>}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div class="skill">
+        <h4>{about.langsTitle[lang]}</h4>
+        <ul>{about.languages[lang].map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div class="skill">
+        <h4>{about.trainingTitle[lang]}</h4>
+        <ul>{about.training.map((x) => <li>{x[lang]}</li>)}</ul>
+      </div>
+    </div>
+
+    <h3 class="sub">{about.awardsTitle[lang]}</h3>
+    <p class="award-note">{about.awardsNote[lang]}</p>
+    <ul class="awards">
+      {awards.map((a) => <li>★ {a.kind ? `${a.kind[lang]}, ` : ""}{a.title[lang]} <span>· {a.project}</span></li>)}
+    </ul>
+  </div>
+</section>
+
+<section class="home serv" id="servicios" aria-labelledby="serv-title">
+  <div class="inner">
+    <p class="kicker">{services.eyebrow[lang]}</p>
+    <h2 id="serv-title">{services.h1[lang]}</h2>
+    <p class="lead">{services.body[lang]}</p>
+    <ul class="serv-grid">
+      {services.items.map((s) => (
+        <li>
+          {s.image && <img src={asset(s.image)} width="480" height="320" alt="" loading="lazy" decoding="async" />}
+          <h3>{s.title[lang]}</h3>
+          <p class="tagline">{s.tagline[lang]}</p>
+          <p>{s.body[lang]}</p>
+          {s.faqs.map((f) => (
+            <div class="faq">
+              <h4>{f.q[lang]}</h4>
+              <p>{f.a[lang]}</p>
+            </div>
+          ))}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section class="home contact" id="contacto" aria-labelledby="contact-title">
+  <div class="inner">
+    <p class="kicker">{contact.eyebrow[lang]}</p>
+    <h2 id="contact-title">{contact.h1[lang]}</h2>
+    <p class="lead">{contact.body[lang]}</p>
+    <p class="mail"><a href={`mailto:${site.email}`}>{site.email} ↗</a></p>
+    <p class="links">
+      {site.linkedin && <a href={site.linkedin} target="_blank" rel="noopener">{contact.linkedin[lang]} ↗</a>}
+      <a href={site.github} target="_blank" rel="noopener">{contact.github[lang]} ↗</a>
+      <a href={asset(site.cv[lang])} download>{contact.cv[lang]} ↓</a>
+    </p>
+    <dl>
+      {contact.info.map((i) => (
+        <div>
+          <dt>{i.label[lang]}</dt>
+          <dd>{i.body[lang]}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .home { border-top: 1px solid var(--line); }
+  .inner { max-width: 1320px; margin: 0 auto; padding: clamp(64px, 10vh, 112px) clamp(20px, 5vw, 80px); }
+  .kicker { font-family: var(--font-display); font-style: italic; font-size: 18px; color: var(--ink-soft); margin: 0 0 8px; }
+  h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 5.4vw, 76px); line-height: 1.04; letter-spacing: -0.015em; text-wrap: balance; margin: 0 0 32px; }
+  p { margin: 0 0 16px; line-height: 1.65; }
+  .lead { font-size: clamp(17px, 1.6vw, 21px); color: var(--ink-soft); max-width: 40em; }
+  .sub { font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 2.6vw, 34px); margin: 64px 0 20px; }
+
+  .about-body { columns: 2 340px; column-gap: 56px; color: var(--ink-soft); font-size: 17px; }
+  .about-body p { break-inside: avoid; }
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 40px; }
+  .skill { border-top: 1px solid var(--ink); padding: 18px 0 26px; }
+  h4 { font-family: var(--font-body); font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .skill li { font-size: 15px; line-height: 1.5; color: var(--ink); margin: 0 0 4px; }
+  .skill li span { color: var(--ink-soft); }
+  .award-note { color: var(--ink-soft); }
+  .awards li { border-bottom: 1px solid var(--line); padding: 12px 0; margin: 0; max-width: 760px; }
+  .awards li span { color: var(--ink-soft); }
+
+  .serv { background: var(--surface-warm); }
+  .serv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px; margin-top: 48px; }
+  .serv-grid > li { margin: 0; padding: 14px 14px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 30px 44px -34px rgba(31, 27, 22, 0.45); }
+  .serv-grid img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; background: var(--line); margin-bottom: 22px; }
+  .serv-grid h3, .serv-grid > li > p, .faq { padding: 0 14px; }
+  .serv-grid h3 { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.25; margin: 0 0 8px; }
+  .tagline { font-family: var(--font-display); font-style: italic; font-size: 18px; color: var(--ink-soft); }
+  .serv-grid p { font-size: 15.5px; color: var(--ink-soft); }
+  .faq h4 { font-size: 15px; margin: 18px 0 4px; }
+  .faq p { margin: 0; }
+
+  .mail { font-family: var(--font-display); font-size: clamp(22px, 3.6vw, 46px); margin: 28px 0 8px; overflow-wrap: anywhere; }
+  .mail a, .links a { text-decoration: underline; text-underline-offset: 5px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 28px; font-weight: 500; }
+  .links a { padding: 6px 0; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 40px; margin: 56px 0 0; }
+  dl div { border-top: 1px solid var(--ink); padding-top: 16px; margin-bottom: 20px; }
+  dt { font-family: var(--font-display); font-style: italic; color: var(--ink-soft); margin-bottom: 4px; }
+  dd { margin: 0; }
+</style>

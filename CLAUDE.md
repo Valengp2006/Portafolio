@@ -96,6 +96,17 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 - **node_modules** salió del repositorio (se agregó `.gitignore`).
 - **Retrato:** `public/images/valentina.jpg` (foto nueva de Valentina). La portada de Dissonance es la terminal de ATLAS-NET (aportada por Valentina); las de Contemplar lo infinito y Orquesta Corporal siguen siendo provisionales (salen de su propio material).
 
+## Rediseño "experiencia" (solo en la rama `experiencia`, sin publicar)
+
+- Pedido de Valentina (12-dic-2026), por fases: 1 hero + vía rápida + movimiento reducido (aprobada) · 2 pila 3D de proyectos (aprobada) · 3 detalle (aprobada) · 4 pulido, móvil, Lighthouse y ES/EN (hecha, por revisar). Entregar cada fase con diff y capturas y esperar aprobación. Sin deploy ni merge a `main`.
+- `/es/` y `/en/` muestran `src/views/Experience.astro`; el diseño actual pasa a `/es/clasico/` y `/en/classic/` (`src/views/Home.astro`), sin botón en la barra (pedido de Valentina, 16-dic-2026).
+- Los acentos de las tarjetas (`src/data/experience.ts`) son los del brief y difieren de `color` en `projects.ts` para Dissonance, Orquesta Corporal y Cosmos (por confirmar).
+- Pila 3D (`src/components/ProjectDeck.astro`): pin con ScrollTrigger solo con ancho ≥ 900 px, alto ≥ 560 px y sin movimiento reducido; en el resto es una lista vertical. 
+- Fichas (`src/components/ProjectSheets.astro`): un `<dialog>` por proyecto que usa los mismos `blocks` que la página (no duplicar textos ni créditos). No es modal para que la barra siga usable. Diseño editorial a pantalla completa (pedido de Valentina: menos tradicional): portada de color con número y copia impresa, índice de capítulos y bloques como hojas sobre una mesa. Los estilos usan `dialog.sheet` para ganarle a los de `VisualBlocks`; las páginas de proyecto no cambian. Dirección `#ficha-<slug>`; sin JavaScript, los enlaces abren la página del proyecto.
+- El inicio termina con Sobre mí, Servicios y Contacto (`src/components/HomeSections.astro`), con los mismos textos de `copy.ts` que sus páginas.
+- Móvil: las tarjetas del hero son una tira horizontal y la lista de proyectos no fija el scroll. Las fuentes se cargan sin bloquear solo en la experiencia. Lighthouse local (14-dic-2026): 100 en rendimiento y accesibilidad, ES y EN, móvil y escritorio.
+- Movimiento: GSAP, cargado solo con puntero fino, ancho ≥ 720 px y sin `prefers-reduced-motion`. Todo el contenido está en HTML.
+
 ## Estado actual
 
 - 29 páginas generadas (es/en); build sin errores, sin enlaces ni imágenes rotas y con la misma estructura en ambos idiomas.

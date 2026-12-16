@@ -72,6 +72,16 @@ export const ui = {
   },
 } as const;
 
+/** Textos propios del rediseño "experiencia". */
+export const experience = {
+  quickLabel: { es: "Accesos rápidos", en: "Quick access" },
+  cv: { es: "CV", en: "CV" },
+  cardsLabel: { es: "Proyectos", en: "Projects" },
+  close: { es: "Cerrar", en: "Close" },
+  openPage: { es: "Abrir como página", en: "Open as a page" },
+  indexLabel: { es: "Capítulos", en: "Chapters" },
+} as const;
+
 export const home = {
   title: meta.siteTitle,
   eyebrow: { es: "Portafolio", en: "Portfolio" },

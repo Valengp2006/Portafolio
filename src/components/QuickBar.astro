@@ -1,0 +1,74 @@
+---
+// Vía rápida de la experiencia: fija y siempre visible. Solo HTML y CSS.
+import { asset, pagePath, other, type Lang } from "../i18n";
+import { ui, experience } from "../i18n/copy";
+import { site } from "../data/site";
+
+interface Props {
+  lang: Lang;
+  altHref: string;
+}
+const { lang, altHref } = Astro.props;
+const alt = other(lang);
+---
+<header class="quick">
+  <a class="quick-name" href={pagePath(lang, "home")}>{site.shortName}</a>
+  <nav class="quick-links" aria-label={experience.quickLabel[lang]}>
+    <a href={pagePath(lang, "projects")}>{ui.nav.projects[lang]}</a>
+    <a href={asset(site.cv[lang])} download>{experience.cv[lang]} <span aria-hidden="true">↓</span></a>
+    <a href={pagePath(lang, "contact")}>{ui.nav.contact[lang]}</a>
+  </nav>
+  <a class="quick-lang" href={altHref} hreflang={alt} lang={alt} aria-label={`ES / EN: ${ui.nav.switchLabel[lang]}`}>
+    <span class={lang === "es" ? "on" : ""}>ES</span> / <span class={lang === "en" ? "on" : ""}>EN</span>
+  </a>
+</header>
+
+<style>
+  .quick {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 40;
+    height: var(--quick-h);
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: "name links lang";
+    align-items: center;
+    column-gap: 32px;
+    padding: 0 clamp(16px, 4vw, 56px);
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .quick-name {
+    grid-area: name;
+    justify-self: start;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .quick-links { grid-area: links; display: flex; align-items: center; gap: 28px; }
+  .quick-links a { font-weight: 500; white-space: nowrap; padding: 6px 0; }
+  .quick-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .quick-lang {
+    grid-area: lang;
+    white-space: nowrap;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+  }
+  .quick-lang .on { font-weight: 700; color: var(--ink); }
+
+  @media (max-width: 719px) {
+    .quick {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "name lang" "links links";
+      align-content: center;
+      row-gap: 6px;
+    }
+    .quick-links { justify-content: space-between; gap: 8px; }
+  }
+  @media (max-width: 359px) {
+    .quick-links { font-size: 12px; }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import Nav from "../components/Nav.astro";
+import QuickBar from "../components/QuickBar.astro";
 import Footer from "../components/Footer.astro";
 import { asset, htmlLang, other, type Lang, type PageKey } from "../i18n";
 import { ui } from "../i18n/copy";
@@ -14,9 +15,12 @@ interface Props {
   altHref: string;
   /** Ruta de esta página en su propio idioma (canonical). */
   selfHref: string;
+  /** Rediseño "experiencia": barra fija de accesos rápidos en lugar de la navegación clásica. */
+  quickBar?: boolean;
 }
-const { lang, title, description, active = "", altHref, selfHref } = Astro.props;
+const { lang, title, description, active = "", altHref, selfHref, quickBar = false } = Astro.props;
 const origin = Astro.site ? Astro.site.origin : "";
+const fonts = "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap";
 ---
 <!doctype html>
 <html lang={htmlLang[lang]}>
@@ -35,15 +39,20 @@ const origin = Astro.site ? Astro.site.origin : "";
     <link rel="apple-touch-icon" href={asset("apple-touch-icon.png")} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
-      rel="stylesheet"
-    />
+    {quickBar ? (
+      <>
+        {/* En la experiencia las fuentes no bloquean el primer pintado. */}
+        <link rel="stylesheet" href={fonts} media="print" onload="this.media='all'" />
+        <noscript><link rel="stylesheet" href={fonts} /></noscript>
+      </>
+    ) : (
+      <link href={fonts} rel="stylesheet" />
+    )}
     <title>{title}</title>
   </head>
-  <body>
+  <body class={quickBar ? "has-quick" : undefined}>
     <a class="skip" href="#main">{ui.nav.skip[lang]}</a>
-    <Nav lang={lang} active={active} altHref={altHref} />
+    {quickBar ? <QuickBar lang={lang} altHref={altHref} /> : <Nav lang={lang} active={active} altHref={altHref} />}
     <div id="main">
       <slot />
     </div>
@@ -66,6 +75,10 @@ const origin = Astro.site ? Astro.site.origin : "";
     <style is:global>
       .skip { position: absolute; left: -9999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 12px; border-radius: 8px; z-index: 50; }
       .skip:focus { left: 8px; }
+      .has-quick { --quick-h: 64px; padding-top: var(--quick-h); }
+      @media (max-width: 719px) { .has-quick { --quick-h: 92px; } }
+      .has-quick .footer-name, .has-quick .footer-loc { color: var(--ink-soft); }
+      html:has(.has-quick) { scroll-padding-top: 100px; }
     </style>
   </body>
 </html>

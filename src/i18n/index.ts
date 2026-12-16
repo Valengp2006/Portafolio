@@ -8,7 +8,7 @@ export const defaultLang: Lang = "es";
 /** Texto en los dos idiomas. */
 export type L = Record<Lang, string>;
 
-export type PageKey = "home" | "projects" | "about" | "services" | "contact";
+export type PageKey = "home" | "projects" | "about" | "services" | "contact" | "classic";
 
 /** Nombre de cada sección en la URL, por idioma. */
 export const routes: Record<PageKey, L> = {
@@ -17,6 +17,7 @@ export const routes: Record<PageKey, L> = {
   about: { es: "sobre-mi", en: "about" },
   services: { es: "servicios", en: "services" },
   contact: { es: "contacto", en: "contact" },
+  classic: { es: "clasico", en: "classic" },
 };
 
 const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
