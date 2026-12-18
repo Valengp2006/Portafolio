@@ -1,0 +1,35 @@
+---
+// Botón para copiar el correo, con confirmación que también oyen los lectores de pantalla.
+import { ui } from "../i18n/copy";
+import { site } from "../data/site";
+import type { Lang } from "../i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<span class="copy">
+  <button type="button" data-copy={site.email} data-ok={ui.links.copied[lang]} data-fail={ui.links.copyFail[lang]} hidden>{ui.links.copyMail[lang]}</button>
+  <span class="copy-status" role="status"></span>
+</span>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("button[data-copy]").forEach((button) => {
+    const status = button.nextElementSibling as HTMLElement;
+    let timer = 0;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(button.dataset.copy!); } catch { ok = false; }
+      status.textContent = ok ? button.dataset.ok! : button.dataset.fail!;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (status.textContent = ""), 4000);
+    });
+  });
+</script>
+
+<style>
+  .copy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 12px; }
+  button { min-height: 44px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 500 14px var(--font-body); cursor: pointer; }
+  button:hover { background: var(--ink); color: var(--paper); }
+  .copy-status { font-size: 14px; color: var(--ink); }
+</style>

@@ -1,9 +1,12 @@
 ---
 // Fase 4: Sobre mí, Servicios y Contacto en el inicio, con los mismos textos de sus páginas.
-import { about, services, contact } from "../i18n/copy";
+import { about, services, contact, ui } from "../i18n/copy";
 import { heroCards } from "../data/experience";
 import { asset, pagePath, type Lang } from "../i18n";
 import { site } from "../data/site";
+import ToolChip from "./ToolChip.astro";
+import ServiceDetails from "./ServiceDetails.astro";
+import CopyEmail from "./CopyEmail.astro";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -18,14 +21,13 @@ const awards = heroCards.flatMap(({ project }) => (project.awards ?? []).map((a)
     </div>
 
     <h3 class="sub">{about.skillsEyebrow[lang]}</h3>
+    <p class="hint">{ui.links.toolsHint[lang]}</p>
     <div class="skills">
       {about.skillGroups.map((g) => (
         <div class="skill">
           <h4>{g.title[lang]}</h4>
-          <ul>
-            {g.items.map((it) => (
-              <li>{it.name[lang]}{"level" in it && it.level && <span> · {it.level[lang]}</span>}</li>
-            ))}
+          <ul class="chips">
+            {g.items.map((it) => <li><ToolChip item={it} lang={lang} /></li>)}
           </ul>
         </div>
       ))}
@@ -59,15 +61,7 @@ const awards = heroCards.flatMap(({ project }) => (project.awards ?? []).map((a)
           <h3>{s.title[lang]}</h3>
           <p class="tagline">{s.tagline[lang]}</p>
           <p>{s.body[lang]}</p>
-          {s.faqs.map((f) => (
-            <div class="faq">
-              <h4>{f.q[lang]}</h4>
-              <p>{f.a[lang]}</p>
-            </div>
-          ))}
-          {"project" in s && s.project && (
-            <p class="serv-project"><a href={pagePath(lang, "projects", s.project.slug)}>{s.project.label[lang]}</a></p>
-          )}
+          <div class="serv-extra"><ServiceDetails service={s} lang={lang} /></div>
         </li>
       ))}
     </ul>
@@ -80,6 +74,7 @@ const awards = heroCards.flatMap(({ project }) => (project.awards ?? []).map((a)
     <h2 id="contact-title">{contact.h1[lang]}</h2>
     <p class="lead">{contact.body[lang]}</p>
     <p class="mail"><a href={`mailto:${site.email}`}>{site.email} ↗</a></p>
+    <CopyEmail lang={lang} />
     <p class="links">
       {site.linkedin && <a href={site.linkedin} target="_blank" rel="noopener">{contact.linkedin[lang]} ↗</a>}
       <a href={site.github} target="_blank" rel="noopener">{contact.github[lang]} ↗</a>
@@ -111,8 +106,10 @@ const awards = heroCards.flatMap(({ project }) => (project.awards ?? []).map((a)
   .skill { border-top: 1px solid var(--ink); padding: 18px 0 26px; }
   h4 { font-family: var(--font-body); font-size: 14px; font-weight: 600; margin: 0 0 8px; }
   ul { list-style: none; margin: 0; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+  .hint { color: var(--ink-soft); font-size: 15px; }
+  .chips li { margin: 0; max-width: 100%; }
   .skill li { font-size: 15px; line-height: 1.5; color: var(--ink); margin: 0 0 4px; }
-  .skill li span { color: var(--ink-soft); }
   .award-note { color: var(--ink-soft); }
   .awards li { border-bottom: 1px solid var(--line); padding: 12px 0; margin: 0; max-width: 760px; }
   .awards li span { color: var(--ink-soft); }
@@ -121,14 +118,10 @@ const awards = heroCards.flatMap(({ project }) => (project.awards ?? []).map((a)
   .serv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px; margin-top: 48px; }
   .serv-grid > li { margin: 0; padding: 14px 14px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 30px 44px -34px rgba(31, 27, 22, 0.45); }
   .serv-grid img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; background: var(--line); margin-bottom: 22px; }
-  .serv-grid h3, .serv-grid > li > p, .faq { padding: 0 14px; }
+  .serv-grid h3, .serv-grid > li > p, .serv-extra { padding: 0 14px; }
   .serv-grid h3 { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.25; margin: 0 0 8px; }
   .tagline { font-family: var(--font-display); font-style: italic; font-size: 18px; color: var(--ink-soft); }
   .serv-grid p { font-size: 15.5px; color: var(--ink-soft); }
-  .faq h4 { font-size: 15px; margin: 18px 0 4px; }
-  .faq p { margin: 0; }
-  .serv-grid p.serv-project { margin: 14px 0 0; }
-  .serv-project a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 
   .mail { font-family: var(--font-display); font-size: clamp(22px, 3.6vw, 46px); margin: 28px 0 8px; overflow-wrap: anywhere; }
   .mail a, .links a { text-decoration: underline; text-underline-offset: 5px; }

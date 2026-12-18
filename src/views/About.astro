@@ -1,7 +1,8 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { asset, pagePath, other, type Lang } from "../i18n";
-import { about } from "../i18n/copy";
+import { about, ui } from "../i18n/copy";
+import ToolChip from "../components/ToolChip.astro";
 import { projects } from "../data/projects";
 
 interface Props { lang: Lang }
@@ -39,15 +40,14 @@ const awards = ["dissonance", "pasos-de-tradicion"].flatMap((slug) => {
     <section class="skills">
       <div class="wrap skills-wrap">
         <p class="eyebrow reveal">{about.skillsEyebrow[lang]}</p>
+        <p class="award-note">{ui.links.toolsHint[lang]}</p>
         <div class="skills-grid reveal">
           <div class="groups-col">
             {about.skillGroups.map((g) => (
               <div class="tool-group">
                 <p class="tool-group-t">{g.title[lang]}</p>
                 <div class="pills">
-                  {g.items.map((it) => (
-                    <span class="tag-pill">{it.name[lang]}{"level" in it && it.level && <span class="lvl"> · {it.level[lang]}</span>}</span>
-                  ))}
+                  {g.items.map((it) => <ToolChip item={it} lang={lang} />)}
                 </div>
               </div>
             ))}

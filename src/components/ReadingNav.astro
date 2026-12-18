@@ -1,19 +1,20 @@
 ---
-// Barra de progreso de lectura y franja de capítulos bajo el menú (como la de las fichas del inicio).
-interface Props { items: string[]; label: string }
-const { items, label } = Astro.props;
+// Franja bajo el menú: proyecto anterior, capítulos y proyecto siguiente, con la barra de progreso de lectura.
+interface Around { href: string; name: string; label: string }
+interface Props { items: string[]; label: string; prev: Around; next: Around }
+const { items, label, prev, next } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 <div class="progress" aria-hidden="true"></div>
-{items.length > 1 && (
-  <nav class="toc" aria-label={label}>
-    <ol>
-      {items.map((t, i) => (
-        <li class="toc-i"><a href={`#s-${i + 1}`} title={t}><span class="toc-n" aria-hidden="true">{pad(i + 1)}</span><span class="toc-t">{t}</span></a></li>
-      ))}
-    </ol>
-  </nav>
-)}
+<nav class="toc" aria-label={label}>
+  <a class="around" href={prev.href} rel="prev" aria-label={`${prev.label}: ${prev.name}`} title={`${prev.label}: ${prev.name}`}><span aria-hidden="true">←</span><span class="around-n">{prev.name}</span></a>
+  <ol>
+    {items.length > 1 && items.map((t, i) => (
+      <li class="toc-i"><a href={`#s-${i + 1}`} title={t}><span class="toc-n" aria-hidden="true">{pad(i + 1)}</span><span class="toc-t">{t}</span></a></li>
+    ))}
+  </ol>
+  <a class="around" href={next.href} rel="next" aria-label={`${next.label}: ${next.name}`} title={`${next.label}: ${next.name}`}><span class="around-n">{next.name}</span><span aria-hidden="true">→</span></a>
+</nav>
 
 <script>
   const root = document.querySelector<HTMLElement>(".vb-root");
@@ -22,7 +23,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   if (root && bar) {
     const list = toc?.querySelector("ol");
     let current = -1;
-    const links = [...(toc?.querySelectorAll<HTMLAnchorElement>("a") ?? [])];
+    const links = [...(toc?.querySelectorAll<HTMLAnchorElement>("ol a") ?? [])];
     const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
     let queued = false;
     function update() {
@@ -30,9 +31,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
       const box = root!.getBoundingClientRect();
       const total = box.height - innerHeight * 0.6;
       bar!.style.transform = `scaleX(${Math.min(1, Math.max(0, (innerHeight * 0.4 - box.top) / total))})`;
-      // La franja acompaña a la lectura: aparece pasada la portada y se quita al llegar al final.
-      const reading = box.top < innerHeight * 0.45 && box.bottom > innerHeight * 0.6;
-      toc?.classList.toggle("on", reading);
       let now = -1;
       targets.forEach((el, i) => { if (el && el.getBoundingClientRect().top < innerHeight * 0.35) now = i; });
       links.forEach((a, i) => (i === now ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
@@ -52,15 +50,17 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 <style>
   .progress { position: fixed; top: var(--quick-h); left: 0; right: 0; height: 3px; z-index: 25; background: var(--accent); transform: scaleX(0); transform-origin: left; }
-  .toc { position: fixed; top: var(--quick-h); left: 0; right: 0; z-index: 24; background: var(--paper); border-bottom: 1px solid var(--line); visibility: hidden; opacity: 0; }
-  .toc.on { visibility: visible; opacity: 1; }
-  @media (prefers-reduced-motion: no-preference) { .toc { transition: opacity 0.4s ease, visibility 0.4s; } }
-  ol { display: flex; align-items: center; justify-content: safe center; gap: 4px; overflow-x: auto; scrollbar-width: none; list-style: none; margin: 0; padding: 6px 14px; }
+  .toc { position: fixed; top: var(--quick-h); left: 0; right: 0; z-index: 24; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px; padding: 0 clamp(8px, 2vw, 32px); background: var(--paper); border-bottom: 1px solid var(--line); }
+  .around { gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 500; }
+  .around:hover { background: var(--surface); border-color: var(--ink); }
+  @media (max-width: 1199px) { .around { padding: 0; } .around-n { display: none; } }
+  ol { display: flex; align-items: center; justify-content: safe center; gap: 4px; min-height: 57px; overflow-x: auto; scrollbar-width: none; list-style: none; margin: 0; padding: 6px 4px; }
   ol::-webkit-scrollbar { display: none; }
   li { margin: 0; flex: none; }
   a { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 10px; box-sizing: border-box; border-radius: 999px; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
   a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
   a[aria-current] { padding: 0 18px; background: var(--ink); color: var(--paper); }
+  ol a { position: relative; }
   .toc-n { font-family: var(--font-display); font-weight: 600; }
   /* Solo el capítulo actual muestra su nombre; los demás lo conservan para lectores de pantalla. */
   a:not([aria-current]) .toc-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

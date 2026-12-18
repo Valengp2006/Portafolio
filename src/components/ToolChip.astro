@@ -1,0 +1,38 @@
+---
+// Una herramienta; si hay proyectos que la usan, al abrirla muestra sus fichas. Solo HTML.
+import { published } from "../data/projects";
+import { toolProjects } from "../data/connections";
+import { pagePath, type Lang, type L } from "../i18n";
+import { ui } from "../i18n/copy";
+
+interface Props { item: { name: L; level?: L }; lang: Lang }
+const { item, lang } = Astro.props;
+const list = (toolProjects[item.name.es] ?? []).flatMap((slug) => published.filter((p) => p.slug === slug));
+---
+{list.length ? (
+  <details class="tool" name="tool">
+    <summary><span>{item.name[lang]}{item.level && <span class="lvl"> · {item.level[lang]}</span>}</span></summary>
+    <div class="used">
+      <span class="used-t">{ui.links.usedIn[lang]}</span>
+      <ul>{list.map((p) => <li><a href={pagePath(lang, "projects", p.slug)} data-sheet={p.slug}>{p.title}</a></li>)}</ul>
+    </div>
+  </details>
+) : (
+  <span class="tool plain">{item.name[lang]}{item.level && <span class="lvl"> · {item.level[lang]}</span>}</span>
+)}
+
+<style>
+  .tool { display: inline-block; max-width: 100%; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); font-size: 14px; line-height: 1.4; color: var(--ink); }
+  .plain { padding: 11px 16px; background: transparent; }
+  summary { display: flex; align-items: center; min-height: 44px; padding: 4px 16px; box-sizing: border-box; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; margin-left: 8px; font-size: 18px; color: var(--ink-soft); }
+  .tool[open] summary::after { content: "−"; }
+  .tool[open] { border-color: var(--ink); }
+  .lvl { color: var(--ink-soft); }
+  .used { padding: 0 16px 10px; }
+  .used-t { font-size: 13px; color: var(--ink-soft); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin: 0; }
+  a { display: inline-flex; align-items: center; min-height: 36px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+</style>

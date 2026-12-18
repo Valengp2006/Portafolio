@@ -15,6 +15,16 @@ export const meta = {
 } satisfies Record<string, L | Record<string, string>>;
 
 export const ui = {
+  links: {
+    prevProject: { es: "Proyecto anterior", en: "Previous project" },
+    nextProject: { es: "Siguiente proyecto", en: "Next project" },
+    usedIn: { es: "Usada en", en: "Used in" },
+    backing: { es: "Proyectos que lo respaldan", en: "Projects behind it" },
+    copyMail: { es: "Copiar correo", en: "Copy email" },
+    copied: { es: "Correo copiado", en: "Email copied" },
+    copyFail: { es: "No se pudo copiar; selecciona el correo", en: "Couldn't copy; select the email" },
+    toolsHint: { es: "Abre una herramienta para ver en qué proyectos la usé.", en: "Open a tool to see which projects used it." },
+  },
   shareAlt: { es: "Portafolio de Valentina Garzón: diseño de experiencias interactivas e inmersivas", en: "Valentina Garzón's portfolio: interactive and immersive experience design" },
   nav: {
     menu: { es: "Menú", en: "Menu" },

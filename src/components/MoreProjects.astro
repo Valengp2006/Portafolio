@@ -8,15 +8,32 @@ import { ui, experience } from "../i18n/copy";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const rest = published.filter((p) => p.tier !== 1);
+const t = ui.projectsPage;
+const cats = (["immersive", "ux", "vision", "av", "gamification", "generative"] as const).filter((c) => rest.some((p) => p.categories.includes(c)));
+/** La segunda imagen de la galería, para la vista previa al señalar la tarjeta. */
+const peek = (p: (typeof rest)[number]) => {
+  const shots = p.blocks.flatMap((b) => (b.type === "gallery" ? b.items : []));
+  return shots.find((i) => i.src !== p.cover)?.src;
+};
 ---
 <section class="more" id="mas-proyectos" aria-labelledby="more-title">
   <div class="inner">
     <h2 id="more-title">{experience.moreTitle[lang]}</h2>
+    <div class="filters" role="group" aria-label={t.filterLabel[lang]} data-one={t.countOne[lang]} data-many={t.countMany[lang]} hidden>
+      <button type="button" data-cat="all" aria-pressed="true">{t.filterAll[lang]}</button>
+      {cats.map((c) => <button type="button" data-cat={c} aria-pressed="false">{t.cats[c][lang]}</button>)}
+    </div>
+    <p class="live" role="status"></p>
     <ul class="grid">
       {rest.map((p) => (
-        <li>
+        <li data-cats={p.categories.join(" ")}>
           <a href={pagePath(lang, "projects", p.slug)}>
-            {p.cover && <img src={asset(`images/experiencia/${p.slug}.webp`)} width="560" height="350" alt="" loading="lazy" decoding="async" />}
+            {p.cover && (
+              <span class="shot">
+                <img src={asset(`images/experiencia/${p.slug}.webp`)} width="560" height="350" alt="" loading="lazy" decoding="async" />
+                {peek(p) && <img class="peek" data-src={asset(peek(p)!)} width="560" height="350" alt="" />}
+              </span>
+            )}
             <span class="body">
               <h3>{p.title}</h3>
               <span class="tags">{p.tags.map((tag) => <span style={`background:${p.tint}; color:${p.textColor};`}>{tag[lang]}</span>)}</span>
@@ -31,6 +48,34 @@ const rest = published.filter((p) => p.tier !== 1);
   </div>
 </section>
 
+<script>
+  const section = document.querySelector<HTMLElement>(".more")!;
+  const bar = section.querySelector<HTMLElement>(".filters")!;
+  const live = section.querySelector<HTMLElement>(".live")!;
+  const items = [...section.querySelectorAll<HTMLElement>("li[data-cats]")];
+  bar.hidden = false;
+  bar.addEventListener("click", (e) => {
+    const button = (e.target as Element).closest("button");
+    if (!button) return;
+    const cat = button.dataset.cat!;
+    bar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    let n = 0;
+    items.forEach((li) => {
+      li.hidden = cat !== "all" && !li.dataset.cats!.split(" ").includes(cat);
+      if (!li.hidden) n++;
+    });
+    live.textContent = n === 1 ? bar.dataset.one! : `${n} ${bar.dataset.many}`;
+  });
+  // La segunda imagen solo se descarga cuando alguien señala la tarjeta.
+  items.forEach((li) => {
+    const img = li.querySelector<HTMLImageElement>(".peek");
+    if (!img) return;
+    const load = () => { if (!img.src) { img.addEventListener("load", () => img.classList.add("ready"), { once: true }); img.src = img.dataset.src!; } };
+    li.addEventListener("pointerenter", load);
+    li.addEventListener("focusin", load);
+  });
+</script>
+
 <style>
   .more { border-top: 1px solid var(--line); }
   .inner { max-width: 1320px; margin: 0 auto; padding: clamp(56px, 8vh, 96px) clamp(20px, 5vw, 80px); }
@@ -39,6 +84,16 @@ const rest = published.filter((p) => p.tier !== 1);
   li { margin: 0; }
   li a { display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
   li a:hover { border-color: var(--ink-muted); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+  .filters[hidden] { display: none; }
+  .filters button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 500 14px var(--font-body); cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .live { min-height: 20px; margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
+  li[hidden] { display: none; }
+  .shot { display: block; position: relative; overflow: hidden; }
+  .peek { position: absolute; inset: 0; height: 100%; opacity: 0; }
+  li a:is(:hover, :focus-visible) .peek.ready { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) { .peek { transition: opacity 0.5s ease; } }
   img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--line); }
   .body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 16px 20px; }
   h3 { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.25; margin: 0; }

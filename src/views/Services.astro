@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import { asset, pagePath, other, type Lang } from "../i18n";
 import { services } from "../i18n/copy";
+import ServiceDetails from "../components/ServiceDetails.astro";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -30,15 +31,7 @@ const { lang } = Astro.props;
               <h2 class="service-title">{s.title[lang]}</h2>
               <p class="service-tagline">{s.tagline[lang]}</p>
               <p class="service-body">{s.body[lang]}</p>
-              {s.faqs.map((f) => (
-                <div class="faq">
-                  <p class="faq-q">→ {f.q[lang]}</p>
-                  <p class="faq-a">{f.a[lang]}</p>
-                </div>
-              ))}
-              {"project" in s && s.project && (
-                <p class="service-project"><a class="link-underline" href={pagePath(lang, "projects", s.project.slug)}>{s.project.label[lang]}</a></p>
-              )}
+              <ServiceDetails service={s} lang={lang} />
             </div>
             <div class="service-image reveal">
               {s.image

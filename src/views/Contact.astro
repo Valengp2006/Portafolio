@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import { asset, pagePath, other, type Lang } from "../i18n";
 import { contact } from "../i18n/copy";
 import { site } from "../data/site";
+import CopyEmail from "../components/CopyEmail.astro";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -23,6 +24,7 @@ const { lang } = Astro.props;
         <div class="hero-info reveal">
           <p class="hero-body">{contact.body[lang]}</p>
           <a href={`mailto:${site.email}`} class="link-underline">{site.email} ↗</a>
+          <CopyEmail lang={lang} />
           <div class="contact-links">
             {site.linkedin && <a href={site.linkedin} target="_blank" rel="noopener" class="link-underline">{contact.linkedin[lang]} ↗</a>}
             <a href={site.github} target="_blank" rel="noopener" class="link-underline">{contact.github[lang]} ↗</a>

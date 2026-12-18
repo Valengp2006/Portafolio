@@ -2,7 +2,7 @@ import type { L } from "../i18n";
 import type { Block } from "./projects";
 
 // Lo que falta por confirmar se escribe en `projects.ts` como "[PENDIENTE: …]".
-// En el sitio publicado esas marcas no se muestran; en `astro dev` sí, para no olvidarlas.
+// Esas marcas nunca se muestran (ni en el sitio ni en `astro dev`, por decisión de Valentina).
 const MARK = /\s*\[PENDIENTE[^\]]*\]/g;
 
 /** Texto sin la marca; `null` si no queda nada que decir (vacío o solo un rótulo "Algo:"). */

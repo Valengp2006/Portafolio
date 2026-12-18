@@ -23,7 +23,7 @@ const brief = {
   badge: p.badge?.[lang],
 };
 // Las marcas [PENDIENTE] solo se ven en desarrollo.
-const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
+const blocks = publicBlocks(p.blocks);
 // Índice lateral: los capítulos o, en las fichas cortas, los bloques con etiqueta (mismo orden que en VisualBlocks).
 const chapterTitles = blocks.flatMap((b) => (b.type === "chapter" ? [b.title[lang]] : []));
 const index = chapterTitles.length ? chapterTitles : blocks.flatMap((b) => ("label" in b && b.label ? [b.label[lang]] : []));
@@ -66,7 +66,12 @@ const index = chapterTitles.length ? chapterTitles : blocks.flatMap((b) => ("lab
     )}
 
     <VisualBlocks blocks={blocks} lang={lang} accent={accent} atmo={!!atmo} light={p.tier !== 1} brief={brief} />
-    <ReadingNav items={index} label={ui.project.index[lang]} />
+    <ReadingNav
+      items={index}
+      label={ui.project.index[lang]}
+      prev={{ href: pagePath(lang, "projects", prev.slug), name: prev.title, label: ui.links.prevProject[lang] }}
+      next={{ href: pagePath(lang, "projects", next.slug), name: next.title, label: ui.links.nextProject[lang] }}
+    />
 
     <section class="wrap next-project">
       <div class="pn">
@@ -140,3 +145,8 @@ const index = chapterTitles.length ? chapterTitles : blocks.flatMap((b) => ("lab
     .note { margin: 0; padding: 12px 18px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--surface-warm); font-size: 15px; line-height: 1.5; color: var(--ink); }
 </style>
 </Layout>
+
+<style>
+  /* Sitio para la franja fija de anterior, capítulos y siguiente */
+  main { padding-top: 58px; }
+</style>

@@ -8,7 +8,7 @@ import Atmosphere from "./Atmosphere.astro";
 import { heroCards, atmosphereOf } from "../data/experience";
 import { publicBlocks } from "../data/pending";
 import { asset, pagePath, type Lang } from "../i18n";
-import { experience } from "../i18n/copy";
+import { experience, ui } from "../i18n/copy";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -16,8 +16,9 @@ const { lang } = Astro.props;
 <div class="sheets">
   {heroCards.map((c, n) => {
     const p = c.project;
-    const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
+    const blocks = publicBlocks(p.blocks);
     const atmo = atmosphereOf(p.slug);
+    const around = [-1, 1].map((d) => heroCards[(n + d + heroCards.length) % heroCards.length].project);
     const chapters = blocks.flatMap((b) => (b.type === "chapter" ? [b.title[lang]] : []));
     return (
       <dialog class="sheet" inert aria-hidden="true" data-slug={p.slug} aria-labelledby={`ficha-${p.slug}`} style={`--accent:${c.accent}; --tint:${c.tint};`}>
@@ -36,7 +37,16 @@ const { lang } = Astro.props;
                   ))}
                 </div>
               )}
-              <a class="sheet-page" href={pagePath(lang, "projects", p.slug)}>{experience.openPage[lang]}</a>
+              <div class="sheet-end">
+                {around.map((other, d) => (
+                  <button type="button" class="sheet-go" data-go={other.slug} data-dir={d ? "next" : "prev"} aria-label={`${ui.links[d ? "nextProject" : "prevProject"][lang]}: ${other.title}`} title={`${ui.links[d ? "nextProject" : "prevProject"][lang]}: ${other.title}`}>
+                    {!d && <span aria-hidden="true">←</span>}
+                    <span class="sheet-go-n">{other.title}</span>
+                    {d === 1 && <span aria-hidden="true">→</span>}
+                  </button>
+                ))}
+                <a class="sheet-page" href={pagePath(lang, "projects", p.slug)}>{experience.openPage[lang]}</a>
+              </div>
             </div>
             <div class:list={["sheet-head", atmo?.dark && "is-dark"]}>
               {atmo && <Atmosphere kind={atmo.kind} />}
@@ -214,6 +224,22 @@ const { lang } = Astro.props;
     close();
   }
 
+  /** Pasa a la ficha vecina sin volver al inicio; "atrás" y "Cerrar" siguen llevando a él. */
+  function go(slug: string, dir: string) {
+    const from = current;
+    const sheet = find(slug);
+    if (!from || !sheet || from.dataset.closing) return;
+    from.close();
+    from.querySelector(".sheet-body")!.replaceChildren();
+    from.inert = true;
+    from.setAttribute("aria-hidden", "true");
+    current = null;
+    history.replaceState(history.state?.sheet ? { sheet: slug } : null, "", `#ficha-${slug}`);
+    show(sheet, document.querySelector<HTMLElement>(`.deck-card[data-sheet="${slug}"]`), false);
+    sheet.querySelector<HTMLElement>(`.sheet-go[data-dir="${dir}"]`)!.focus({ preventScroll: true });
+  }
+  sheets.forEach((s) => s.querySelectorAll<HTMLButtonElement>(".sheet-go").forEach((b) => b.addEventListener("click", () => go(b.dataset.go!, b.dataset.dir!))));
+
   // Índice de capítulos: salta a cada uno y marca el que se está leyendo.
   sheets.forEach((sheet) => {
     const scroller = sheet.querySelector<HTMLElement>(".sheet-scroll")!;
@@ -315,7 +341,12 @@ const { lang } = Astro.props;
   }
   .sheet-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
   .sheet-close { grid-column: 1; font: 500 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
-  .sheet-page { grid-column: 3; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .sheet-end { grid-column: 3; display: flex; align-items: center; gap: 8px; }
+  .sheet-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 40px; min-height: 40px; padding: 0 12px; font: 500 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .sheet-go:hover { border-color: var(--ink); }
+  .sheet-go-n { display: none; }
+  @media (min-width: 1280px) { .sheet-go-n { display: inline; } }
+  .sheet-page { margin-left: 8px; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
   .sheet-index { grid-column: 2; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; justify-content: safe center; }
   .sheet-index button { flex: none; display: flex; align-items: center; gap: 6px; font: 500 13px var(--font-body); color: var(--ink-soft); background: none; border: 0; border-radius: 999px; padding: 7px 10px; cursor: pointer; }
   .sheet-index-n { font-family: var(--font-display); font-weight: 600; }
@@ -408,8 +439,9 @@ const { lang } = Astro.props;
     .sheet-head { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 719px) {
-    .sheet-bar { grid-template-columns: auto 1fr auto; gap: 8px; }
-    .sheet-page { justify-self: end; }
+    .sheet-bar { grid-template-columns: auto 1fr auto; gap: 8px; padding-left: 12px; padding-right: 12px; }
+    .sheet-end { justify-self: end; gap: 6px; }
+    .sheet-page { margin-left: 2px; }
     .sheet-index { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
     dialog.sheet .cards .card:nth-child(even) { translate: none; }
   }

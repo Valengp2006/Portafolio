@@ -23,7 +23,7 @@ const alt = other(lang);
 ---
 <header class="quick">
   <a class="quick-name" href={pagePath(lang, "home")}>{site.shortName}</a>
-  <button type="button" class="quick-menu" aria-expanded="false" aria-controls="quick-links">{ui.nav.menu[lang]} <span aria-hidden="true">▾</span></button>
+  <button type="button" class="quick-menu" aria-expanded="false" aria-controls="quick-links"><span class="quick-menu-t">{ui.nav.menu[lang]}</span> <span aria-hidden="true">▾</span></button>
   <nav id="quick-links" class="quick-links" aria-label={experience.quickLabel[lang]}>
     {links.map((l) => (
       <a href={`${base}#${l.id}`} aria-current={active === l.key ? "true" : undefined}>{ui.nav[l.key][lang]}</a>
@@ -44,6 +44,26 @@ const alt = other(lang);
   bar.querySelector(".quick-links")!.addEventListener("click", () => set(false));
   document.addEventListener("click", (e) => !bar.contains(e.target as Node) && set(false));
   bar.addEventListener("keydown", (e) => { if (e.key === "Escape" && bar.classList.contains("open")) { e.stopPropagation(); set(false); toggle.focus(); } });
+
+  // En el inicio, la barra marca la sección en la que vas.
+  const anchors = [...bar.querySelectorAll<HTMLAnchorElement>('.quick-links a[href^="#"]')];
+  const label = toggle.querySelector<HTMLElement>(".quick-menu-t")!;
+  const base = label.textContent!;
+  if (anchors.length) {
+    let queued = false;
+    const spy = () => {
+      queued = false;
+      let now: HTMLAnchorElement | undefined;
+      anchors.forEach((a) => {
+        const section = document.getElementById(a.hash.slice(1));
+        if (section && section.getBoundingClientRect().top < innerHeight * 0.4) now = a;
+      });
+      anchors.forEach((a) => (a === now ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+      label.textContent = now ? now.textContent!.trim() : base;
+    };
+    addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(spy); } }, { passive: true });
+    spy();
+  }
 </script>
 
 <style>
@@ -75,6 +95,7 @@ const alt = other(lang);
   .quick-links { grid-area: links; display: flex; align-items: center; gap: clamp(14px, 1.9vw, 28px); }
   .quick-links a { display: inline-flex; align-items: center; justify-content: center; gap: 0.25em; min-width: 24px; min-height: 44px; font-weight: 500; white-space: nowrap; }
   .quick-links a:hover, .quick-links a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
+  .quick-links a[aria-current="location"] { font-weight: 700; text-decoration-thickness: 2px; }
   .quick-lang {
     grid-area: lang;
     display: inline-flex;

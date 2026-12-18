@@ -1200,6 +1200,7 @@ export const projects: Project[] = [
   // ───────────────────────────── TAMBIÉN (versión corta) ────────────────────
   {
     slug: "jardin-de-bruma",
+    // Aprendizajes por recibir: añadir en `blocks` { type: "text", label: t("Aprendizajes", "Learnings"), body: t(es, en) }.
     tier: 2,
     categories: ["ux", "gamification"],
     title: "Jardín de Bruma",
@@ -1253,6 +1254,7 @@ export const projects: Project[] = [
 
   {
     slug: "contemplar-lo-infinito",
+    // Aprendizajes por recibir: añadir en `blocks` { type: "text", label: t("Aprendizajes", "Learnings"), body: t(es, en) }.
     tier: 2,
     categories: ["av", "generative"],
     title: "Contemplar lo infinito",
@@ -1319,6 +1321,7 @@ export const projects: Project[] = [
   // ───────────────────────────── LABORATORIO (versión corta) ────────────────
   {
     slug: "cauce",
+    // Aprendizajes por recibir: añadir en `blocks` { type: "text", label: t("Aprendizajes", "Learnings"), body: t(es, en) }.
     tier: 3,
     categories: ["av", "generative"],
     title: "Cauce",
@@ -1384,6 +1387,7 @@ export const projects: Project[] = [
 
   {
     slug: "encantar",
+    // Aprendizajes por recibir: añadir en `blocks` { type: "text", label: t("Aprendizajes", "Learnings"), body: t(es, en) }.
     tier: 3,
     categories: ["immersive", "generative"],
     title: "Encantar", // Nombre nuevo (sin marca de terceros). Para cambiarlo: aquí y el slug de arriba.
