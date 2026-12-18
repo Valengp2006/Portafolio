@@ -66,7 +66,7 @@ li { margin-bottom: 4px; }
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 18px;
-  color: var(--ink-muted);
+  color: var(--ink-soft);
   font-variation-settings: "SOFT" 0, "WONK" 1;
 }
 
@@ -74,7 +74,7 @@ li { margin-bottom: 4px; }
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 20px;
-  color: var(--ink-muted);
+  color: var(--ink-soft);
   font-variation-settings: "SOFT" 0, "WONK" 1;
 }
 
@@ -129,3 +129,16 @@ li { margin-bottom: 4px; }
 :where(a, button, summary, video, iframe, [tabindex]):focus-visible { outline: 2px solid var(--ink) !important; outline-offset: 3px !important; }
 .card-hero:focus-visible, .yt-play:focus-visible, li a:focus-visible:has(> img) { outline-offset: -3px !important; }
 .yt-play:focus-visible { outline-color: #faf7f2 !important; box-shadow: inset 0 0 0 5px #1f1b16; }
+
+
+/* Ambiente de la pila: el acento activo se transiciona como color (fase 1, rama experiencia-atmosferas). */
+@property --ambient { syntax: "<color>"; inherits: true; initial-value: #FAF7F2; }
+:root { --ambient-time: 600ms; --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Transición continua tarjeta → ficha (y entre páginas del mismo sitio). Sin movimiento reducido no hay nada. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 400ms; animation-timing-function: ease-out; }
+  ::view-transition-group(ficha-cover), ::view-transition-group(ficha-title) { animation-duration: 560ms; animation-timing-function: var(--ease-out); }
+  ::view-transition-old(ficha-cover), ::view-transition-new(ficha-cover) { height: 100%; object-fit: cover; overflow: clip; }
+}

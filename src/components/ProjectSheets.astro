@@ -4,7 +4,8 @@
 // así no se duplica en el HTML del inicio. VisualBlocks se importa para que sus estilos estén cargados.
 // Sin JavaScript las fichas no se muestran y los enlaces abren la página del proyecto.
 import VisualBlocks from "./VisualBlocks.astro";
-import { heroCards } from "../data/experience";
+import Atmosphere from "./Atmosphere.astro";
+import { heroCards, atmosphereOf } from "../data/experience";
 import { publicBlocks } from "../data/pending";
 import { asset, pagePath, type Lang } from "../i18n";
 import { experience } from "../i18n/copy";
@@ -16,6 +17,7 @@ const { lang } = Astro.props;
   {heroCards.map((c, n) => {
     const p = c.project;
     const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
+    const atmo = atmosphereOf(p.slug);
     const chapters = blocks.flatMap((b) => (b.type === "chapter" ? [b.title[lang]] : []));
     return (
       <dialog class="sheet" inert aria-hidden="true" data-slug={p.slug} aria-labelledby={`ficha-${p.slug}`} style={`--accent:${c.accent}; --tint:${c.tint};`}>
@@ -35,7 +37,8 @@ const { lang } = Astro.props;
               )}
               <a class="sheet-page" href={pagePath(lang, "projects", p.slug)}>{experience.openPage[lang]}</a>
             </div>
-            <div class="sheet-head">
+            <div class:list={["sheet-head", atmo?.dark && "is-dark"]}>
+              {atmo && <Atmosphere kind={atmo.kind} />}
               <div class="sheet-intro">
                 <p class="sheet-num" aria-hidden="true">{String(n + 1).padStart(2, "0")}<span> / {String(heroCards.length).padStart(2, "0")}</span></p>
                 <h2 id={`ficha-${p.slug}`}>{p.title}</h2>
@@ -101,8 +104,39 @@ const { lang } = Astro.props;
     return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})`;
   }
 
+  const canMorph = () => !reduced.matches && "startViewTransition" in document;
+  const inView = (el: Element) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+  /** Pone (o quita) los nombres de transición; solo hay una pareja a la vez. */
+  function label(img: HTMLElement | null, title: HTMLElement | null, offImg?: HTMLElement | null, offTitle?: HTMLElement | null) {
+    if (img) img.style.viewTransitionName = "ficha-cover";
+    if (title) title.style.viewTransitionName = "ficha-title";
+    if (offImg) offImg.style.viewTransitionName = "";
+    if (offTitle) offTitle.style.viewTransitionName = "";
+  }
+
   function open(sheet: HTMLDialogElement, from: HTMLElement | null) {
     if (current) return;
+    // Con View Transitions, la imagen y el título de la tarjeta se transforman en los de la ficha.
+    const card = from?.closest(".deck-item") ?? null;
+    const cardImg = card?.querySelector<HTMLElement>(".deck-card img");
+    const cardTitle = card?.querySelector<HTMLElement>("h3");
+    const sheetImg = sheet.querySelector<HTMLElement>(".sheet-print img");
+    const sheetTitle = sheet.querySelector<HTMLElement>(".sheet-intro h2");
+    if (canMorph() && cardImg && cardTitle && sheetImg && sheetTitle && inView(cardImg)) {
+      label(cardImg, cardTitle);
+      const vt = (document as any).startViewTransition(() => {
+        label(null, null, cardImg, cardTitle);
+        label(sheetImg, sheetTitle);
+        show(sheet, from, true);
+      });
+      vt.ready.catch(() => {});
+      vt.finished.catch(() => {}).then(() => label(null, null, sheetImg, sheetTitle));
+      return;
+    }
+    show(sheet, from, false);
+  }
+
+  function show(sheet: HTMLDialogElement, from: HTMLElement | null, morph: boolean) {
     current = sheet;
     opener = from;
     document.documentElement.classList.add("sheet-open");
@@ -115,6 +149,12 @@ const { lang } = Astro.props;
     sheet.querySelector<HTMLElement>(".sheet-close")!.focus({ preventScroll: true });
     if (reduced.matches) return;
     const panel = sheet.querySelector<HTMLElement>(".sheet-panel")!;
+    if (morph) {
+      // La portada y el título viajan solos; el resto de la ficha aparece despacio.
+      const rest = [sheet.querySelector(".sheet-bar"), sheet.querySelector(".sheet-body"), sheet.querySelector(".sheet-note")].filter(Boolean) as HTMLElement[];
+      rest.forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 560, easing: "ease-out" }));
+      return;
+    }
     panel.animate(
       [{ transform: fromCard(panel), transformOrigin: "0 0", opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: "none", transformOrigin: "0 0", opacity: 1 }],
       { duration: 560, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
@@ -126,7 +166,23 @@ const { lang } = Astro.props;
     const sheet = current;
     if (!sheet || sheet.dataset.closing) return;
     sheet.dataset.closing = "true";
-    if (!reduced.matches) {
+    const card = opener?.closest(".deck-item") ?? null;
+    const cardImg = card?.querySelector<HTMLElement>(".deck-card img") ?? null;
+    const cardTitle = card?.querySelector<HTMLElement>("h3") ?? null;
+    const sheetImg = sheet.querySelector<HTMLElement>(".sheet-print img");
+    const sheetTitle = sheet.querySelector<HTMLElement>(".sheet-intro h2");
+    const scroller = sheet.querySelector<HTMLElement>(".sheet-scroll")!;
+    if (canMorph() && cardImg && cardTitle && sheetImg && sheetTitle && inView(cardImg) && scroller.scrollTop < 200) {
+      // Vuelta a la tarjeta con la misma transformación, a la inversa.
+      label(sheetImg, sheetTitle);
+      const vt = (document as any).startViewTransition(() => {
+        label(null, null, sheetImg, sheetTitle);
+        label(cardImg, cardTitle);
+        sheet.close();
+      });
+      await vt.finished.catch(() => {});
+      label(null, null, cardImg, cardTitle);
+    } else if (!reduced.matches) {
       const panel = sheet.querySelector<HTMLElement>(".sheet-panel")!;
       sheet.querySelector<HTMLElement>(".sheet-scroll")!.scrollTop = 0;
       const options = { duration: 280, easing: "ease-in", fill: "forwards" as const };
@@ -275,6 +331,11 @@ const { lang } = Astro.props;
     background: var(--tint);
     border-radius: 0 0 clamp(28px, 5vw, 72px) 0;
   }
+  .sheet-head { position: relative; isolation: isolate; }
+  .sheet-head .atmo { border-radius: inherit; }
+  .sheet-head.is-dark h2, .sheet-head.is-dark .sheet-num span, .sheet-head.is-dark .sheet-tags li { color: var(--paper); }
+  .sheet-head.is-dark .sheet-num { color: color-mix(in srgb, var(--accent) 38%, var(--paper)); }
+  .sheet-head.is-dark .sheet-tags li { border-color: color-mix(in srgb, var(--paper) 70%, transparent); }
   .sheet-num { font-family: var(--font-display); font-style: italic; font-size: clamp(72px, 10vw, 150px); line-height: 0.85; color: var(--accent); margin: 0 0 20px; }
   .sheet-num span { font-size: 0.22em; font-style: normal; color: var(--ink-soft); }
   .sheet-head h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(44px, 6.4vw, 104px); line-height: 0.98; letter-spacing: -0.02em; margin: 0 0 28px; }

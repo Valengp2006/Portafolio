@@ -67,6 +67,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
       const items = gsap.utils.toArray<HTMLElement>(".deck-item", deck);
       const cards = items.map((el) => el.querySelector<HTMLElement>(".deck-card")!);
       const veils = items.map((el) => el.querySelector<HTMLElement>(".deck-veil")!);
+      const accents = items.map((el) => el.style.getPropertyValue("--accent").trim());
       const last = items.length - 1;
       let active = -1;
 
@@ -96,9 +97,13 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
           active = next;
           counter.textContent = String(next + 1).padStart(2, "0");
           items.forEach((el, i) => el.classList.toggle("is-active", i === next));
+          // El ambiente toma el acento del proyecto al frente (la transición de ~600 ms es CSS).
+          deck.style.setProperty("--ambient", accents[next]);
         }
       }
 
+
+      const off = new AbortController();
       const state = { position: 0 };
       const tween = gsap.to(state, {
         position: last,
@@ -116,12 +121,17 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
       });
       render(0);
 
+      // El ambiente vive mientras la pila está fija (extremos incluidos); al salir, el fondo vuelve a su tono.
+      const st = tween.scrollTrigger!;
+      const ambient = () => deck.classList.toggle("is-pinned", scrollY >= st.start - 24 && scrollY <= st.end + 1);
+      window.addEventListener("scroll", ambient, { passive: true, signal: off.signal });
+      ambient();
+
       function goTo(i: number) {
         const st = tween.scrollTrigger!;
         window.scrollTo({ top: st.start + ((st.end - st.start) * i) / last, behavior: "smooth" });
       }
 
-      const off = new AbortController();
       items.forEach((el, i) => {
         // Con teclado: la tarjeta enfocada pasa al frente.
         el.addEventListener(
@@ -145,7 +155,8 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 
       return () => {
         off.abort();
-        deck.classList.remove("is-stack");
+        deck.classList.remove("is-stack", "is-pinned");
+        deck.style.removeProperty("--ambient");
         items.forEach((el) => el.classList.remove("is-active"));
         gsap.set([...cards, ...veils], { clearProps: "all" });
         document.documentElement.style.scrollBehavior = "";
@@ -257,6 +268,29 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
     will-change: transform, opacity;
   }
   .deck.is-stack .deck-veil { display: block; }
+
+  /* Ambiente: degradado radial con el acento del proyecto al frente. Solo opacity y color. */
+  .deck { overflow-x: clip; }
+  .deck.is-stack .deck-pin { position: relative; isolation: isolate; }
+  .deck.is-stack .deck-pin::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(58% 72% at 70% 50%, color-mix(in srgb, var(--ambient) 17%, var(--surface-warm)) 0%, transparent 66%),
+      radial-gradient(42% 56% at 4% 10%, color-mix(in srgb, var(--ambient) 9%, transparent) 0%, transparent 66%);
+  }
+  .deck.is-stack.is-pinned .deck-pin::before { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .deck.is-stack .deck-pin::before { transition: opacity var(--ambient-time) ease-out, --ambient var(--ambient-time) ease-out; }
+  }
   @media (max-height: 700px) {
     .deck.is-stack h3 { font-size: 28px; margin-bottom: 8px; }
     .deck.is-stack .deck-summary { font-size: 14px; line-height: 1.5; }

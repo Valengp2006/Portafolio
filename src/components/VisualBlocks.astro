@@ -8,8 +8,9 @@ interface Props {
   lang: Lang;
   /** Color del proyecto: se usa solo en detalles pequeños (barras, citas). */
   accent?: string;
+  atmo?: boolean;
 }
-const { blocks, lang, accent = "#57504A" } = Astro.props;
+const { blocks, lang, accent = "#57504A", atmo = false } = Astro.props;
 const tr = (x: Record<Lang, string>) => x[lang];
 const pad = (n: number) => String(n).padStart(2, "0");
 // Los casos principales se dividen en secciones numeradas; dentro de ellas las etiquetas bajan a h3.
@@ -19,7 +20,7 @@ const Label = chapters.length > 0 ? "h3" : "h2";
 const titleTag = (b: { label?: unknown }) => (b.label ? (chapters.length > 0 ? "h4" : "h3") : Label);
 const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two" : "");
 ---
-<div class="vb-root" style={`--accent:${accent}`}>
+<div class="vb-root" style={`--accent:${accent}`} data-atmo={atmo ? "" : undefined}>
 {blocks.map((b) => { const Title = titleTag(b); return b.type === "chapter" ? (
   <div class="vb-chapter wrap">
     <h2 class="chapter-title"><span class="chapter-n" aria-hidden="true">{pad(chapters.indexOf(b) + 1)}</span>{tr(b.title)}</h2>
@@ -197,6 +198,10 @@ const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two"
   .vb-text { font-size: 18px; line-height: 1.65; color: var(--ink-soft); margin: 0; max-width: 900px; }
   .vb-chapter { padding-top: 40px; padding-bottom: 0; }
   .chapter-title { display: flex; align-items: baseline; gap: 16px; margin: 0; padding-top: 28px; border-top: 1px solid var(--line); font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.2; color: var(--ink); }
+  /* Casos con atmósfera: números, líneas y chips toman el acento (mezclado con tinta para cumplir AA) */
+  .vb-root[data-atmo]:not(dialog *) .chapter-n { color: color-mix(in srgb, var(--accent) 58%, var(--ink)); }
+  .vb-root[data-atmo]:not(dialog *) .chapter-title { border-top-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+  .vb-root[data-atmo]:not(dialog *) .chip { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, var(--surface-warm)); }
   .chapter-n { font-size: 15px; font-weight: 600; letter-spacing: 0.06em; color: var(--ink-soft); }
   .vb-root > :first-child.vb-chapter { padding-top: 24px; }
   .vb-root > :first-child.vb-chapter .chapter-title { border-top: 0; padding-top: 8px; }

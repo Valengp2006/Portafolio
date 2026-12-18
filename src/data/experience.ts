@@ -15,3 +15,26 @@ export const heroCards = cards.map((card) => {
   const project = projects.find((p) => p.slug === card.slug) as Project;
   return { ...card, project };
 });
+
+/** Atmósfera de cada proyecto: solo CSS y, en dos casos, un canvas ligero. Sin colores nuevos. */
+export type AtmosphereKind = "stars" | "warm" | "beams" | "paper" | "orbit" | "mist" | "rings" | "flow" | "sparks";
+const atmospheres: Record<string, { kind: AtmosphereKind; dark: boolean }> = {
+  dissonance: { kind: "stars", dark: true },
+  muse: { kind: "warm", dark: false },
+  "orquesta-corporal": { kind: "beams", dark: false },
+  "pasos-de-tradicion": { kind: "paper", dark: false },
+  cosmos: { kind: "orbit", dark: true },
+  // Fase 3: versiones sobrias, sin canvas, con el `color` que cada proyecto ya tiene en projects.ts.
+  "jardin-de-bruma": { kind: "mist", dark: false },
+  "contemplar-lo-infinito": { kind: "rings", dark: false },
+  cauce: { kind: "flow", dark: false },
+  encantar: { kind: "sparks", dark: false },
+};
+export function atmosphereOf(slug: string) {
+  const a = atmospheres[slug];
+  if (!a) return null;
+  // Los casos principales usan el acento de su tarjeta; los demás, el de su proyecto.
+  const card = heroCards.find((c) => c.slug === slug);
+  const accent = card?.accent ?? projects.find((p) => p.slug === slug)?.color;
+  return accent ? { ...a, accent } : null;
+}

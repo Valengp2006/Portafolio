@@ -1,0 +1,104 @@
+---
+// Atmósfera de un caso principal: capa decorativa detrás del banner. Solo CSS (transform, opacity,
+// color, background) y, en dos casos, un canvas ligero. Se pausa fuera de pantalla y con
+// movimiento reducido queda quieta. Los colores salen de `--accent`, `--ink` y `--paper`.
+import type { AtmosphereKind } from "../data/experience";
+interface Props { kind: AtmosphereKind }
+const { kind } = Astro.props;
+---
+<div class="atmo" data-kind={kind} aria-hidden="true">
+  {(kind === "stars" || kind === "orbit") && <canvas></canvas>}
+  {kind === "warm" && <><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></>}
+  {kind === "mist" && <><i class="mist m1"></i><i class="mist m2"></i></>}
+  {kind === "rings" && <i class="rings"></i>}
+  {kind === "flow" && <i class="flow"></i>}
+  {kind === "sparks" && <><i class="sparks s1"></i><i class="sparks s2"></i></>}
+  {kind === "beams" && <><i class="beam be1"></i><i class="beam be2"></i><i class="beam be3"></i></>}
+</div>
+
+<script>
+  import "../scripts/atmosphere";
+</script>
+
+<style is:global>
+  .atmo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .atmo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Dissonance: campo de estrellas sobre un fondo oscuro con un resplandor del acento */
+  .atmo[data-kind="stars"] {
+    background:
+      radial-gradient(55% 90% at 12% 0%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 72%),
+      color-mix(in srgb, var(--accent) 10%, var(--ink));
+  }
+  /* Cosmos: fondo profundo, más azulado, con órbitas */
+  .atmo[data-kind="orbit"] {
+    background:
+      radial-gradient(40% 70% at 74% 50%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 75%),
+      color-mix(in srgb, var(--accent) 26%, var(--ink));
+  }
+
+  /* MUSE: degradado cálido con tres luces suaves que derivan despacio */
+  .atmo[data-kind="warm"] { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--paper)), color-mix(in srgb, var(--accent) 5%, var(--surface-warm))); }
+  .atmo .blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent), transparent 66%); animation: atmo-drift 22s ease-in-out infinite alternate; }
+  .atmo .b1 { left: -12vmax; top: -22vmax; }
+  .atmo .b2 { right: -14vmax; top: -8vmax; animation-duration: 28s; animation-delay: -9s; opacity: 0.75; }
+  .atmo .b3 { left: 34%; bottom: -34vmax; animation-duration: 25s; animation-delay: -4s; opacity: 0.6; }
+  @keyframes atmo-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(7vmax, 4vmax, 0) scale(1.12); } }
+
+  /* Orquesta Corporal: haces de luz de escenario que se mecen despacio */
+  .atmo[data-kind="beams"] { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, var(--paper)), color-mix(in srgb, var(--accent) 9%, var(--paper))); }
+  .atmo .beam {
+    position: absolute;
+    top: -8%;
+    width: 30%;
+    height: 135%;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 80%, transparent), transparent 85%);
+    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+    transform-origin: 50% 0;
+    animation: atmo-sway 16s ease-in-out infinite alternate;
+  }
+  .atmo .be1 { left: 4%; --from: -7deg; --to: 5deg; }
+  .atmo .be2 { left: 36%; --from: 6deg; --to: -5deg; animation-duration: 20s; animation-delay: -6s; opacity: 0.8; }
+  .atmo .be3 { left: 66%; --from: -5deg; --to: 7deg; animation-duration: 18s; animation-delay: -11s; opacity: 0.65; }
+  @keyframes atmo-sway { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
+
+  /* Pasos de Tradición: tono cálido con una textura de papel muy leve (estática) */
+  .atmo[data-kind="paper"] {
+    background:
+      radial-gradient(80% 120% at 85% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      color-mix(in srgb, var(--accent) 9%, var(--paper));
+  }
+  .atmo[data-kind="paper"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Versiones sobrias: fondo apenas teñido y un solo movimiento muy lento */
+  .atmo[data-kind="mist"], .atmo[data-kind="rings"], .atmo[data-kind="flow"], .atmo[data-kind="sparks"] { background: color-mix(in srgb, var(--accent) 7%, var(--paper)); }
+
+  /* Jardín de Bruma: dos bancos de niebla que se desplazan */
+  .atmo .mist { position: absolute; left: -15%; width: 90%; height: 45%; background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%); animation: atmo-mist 30s ease-in-out infinite alternate; }
+  .atmo .m1 { top: 6%; }
+  .atmo .m2 { bottom: -8%; left: 30%; animation-duration: 38s; animation-delay: -14s; }
+  @keyframes atmo-mist { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(14%, 0, 0); } }
+
+  /* Contemplar lo infinito: anillos concéntricos que respiran */
+  .atmo .rings { position: absolute; top: 50%; left: 82%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 46px, color-mix(in srgb, var(--accent) 17%, transparent) 46px 47px); mask-image: radial-gradient(circle, #000 20%, transparent 68%); animation: atmo-breathe 26s ease-in-out infinite alternate; }
+  @keyframes atmo-breathe { from { transform: scale(0.94); } to { transform: scale(1.06); } }
+
+  /* Cauce: líneas de corriente que avanzan una longitud de onda y se repiten */
+  .atmo .flow { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% + 320px); background: color-mix(in srgb, var(--accent) 24%, transparent); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='64'%3E%3Cpath d='M0 32C80 8 80 8 160 32S240 56 320 32' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") repeat; animation: atmo-flow 40s linear infinite; }
+  @keyframes atmo-flow { from { transform: translate3d(-320px, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+
+  /* Encantar: unos pocos destellos que aparecen y se apagan */
+  .atmo .sparks { position: absolute; inset: 0; background-image: radial-gradient(circle, color-mix(in srgb, var(--accent) 55%, transparent) 0 1.6px, transparent 2.6px), radial-gradient(circle, color-mix(in srgb, var(--accent) 40%, transparent) 0 1px, transparent 2px); background-size: 310px 230px, 190px 170px; background-position: 40px 30px, 120px 90px; animation: atmo-twinkle 7s ease-in-out infinite alternate; }
+  .atmo .s2 { transform: translate(95px, 60px); animation-delay: -3.5s; }
+  @keyframes atmo-twinkle { from { opacity: 0.25; } to { opacity: 0.85; } }
+
+  /* Fuera de pantalla todo se pausa; con movimiento reducido no hay animación */
+  .atmo.is-off * { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .atmo * { animation: none !important; } }
+</style>

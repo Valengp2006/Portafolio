@@ -1,6 +1,8 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import VisualBlocks from "../components/VisualBlocks.astro";
+import Atmosphere from "../components/Atmosphere.astro";
+import { atmosphereOf } from "../data/experience";
 import { asset, pagePath, other, type Lang } from "../i18n";
 import { ui } from "../i18n/copy";
 import { nextOf, prevOf, type Project } from "../data/projects";
@@ -11,6 +13,8 @@ const { lang, project: p } = Astro.props;
 const next = nextOf(p.slug);
 const prev = prevOf(p.slug);
 const t = ui.project;
+const atmo = atmosphereOf(p.slug);
+const accent = atmo?.accent ?? p.color;
 // Las marcas [PENDIENTE] solo se ven en desarrollo.
 const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
 ---
@@ -26,7 +30,8 @@ const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
   altHref={pagePath(other(lang), "projects", p.slug)}
 >
   <main>
-    <section class="hero" style={`--banner-max:${p.bannerMax ?? 1200}px; --banner-ratio:${p.bannerRatio ?? "16 / 9"};`}>
+    <section class:list={["hero", atmo && "has-atmo", atmo?.dark && "is-dark"]} style={`--banner-max:${p.bannerMax ?? 1200}px; --banner-ratio:${p.bannerRatio ?? "16 / 9"};`}>
+      {atmo && <Atmosphere kind={atmo.kind} />}
       <div class="hero-content">
         <a href={pagePath(lang, "projects")} class="breadcrumb">{ui.common.back[lang]}</a>
         {p.cover ? (
@@ -50,7 +55,7 @@ const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
       </div>
     )}
 
-    <VisualBlocks blocks={blocks} lang={lang} accent={p.color} />
+    <VisualBlocks blocks={blocks} lang={lang} accent={accent} atmo={!!atmo} />
 
     <section class="wrap reveal next-project">
       <div class="pn">
@@ -75,11 +80,17 @@ const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
     </section>
   </main>
 
-  <style define:vars={{ accent: p.color }}>
+  <style define:vars={{ accent }}>
     /* CLASE WRAP PARA CENTRAR Y LIMITAR EL ANCHO DE LA PÁGINA */
     .wrap { max-width: 1513px; margin: 0 auto; width: 100%; box-sizing: border-box; }
 
     .hero { padding: 24px clamp(16px, 4vw, 56px) 8px; }
+    /* Atmósfera: la capa llena el ancho de la franja de la portada */
+    .hero.has-atmo { position: relative; isolation: isolate; padding-bottom: 44px; }
+    .hero.is-dark .breadcrumb, .hero.is-dark .hero-title { color: var(--paper); }
+    /* El anillo de foco global es tinta: sobre fondo oscuro pasa a papel */
+    .hero.is-dark a:focus-visible { outline-color: var(--paper) !important; }
+    .hero.is-dark .hero-note { color: color-mix(in srgb, var(--paper) 82%, transparent); }
     .hero-content { max-width: var(--banner-max); margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; }
     .hero-img { display: block; width: 100%; height: auto; aspect-ratio: var(--banner-ratio); object-fit: cover; border-radius: 16px; background: var(--accent); }
     .breadcrumb { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-size: 14px; color: var(--ink-soft); }
