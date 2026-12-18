@@ -1183,7 +1183,7 @@ export const projects: Project[] = [
     cover: "images/projects/jardin-de-bruma/cover.jpg",
     bannerRatio: "12 / 5",
     coverAlt: t("Portada de Jardín de Bruma con flores de acuarela", "Jardín de Bruma cover with watercolor flowers"),
-    note: t("Ejercicio académico con cliente: propuesta de diseño, sin implementación.", "Academic client exercise: design proposal, not implemented."),
+    note: t("Ejercicio académico para una marca: propuesta de diseño, sin implementación.", "Academic exercise for a brand: design proposal, not implemented."),
     blocks: [
       {
         type: "facts",
