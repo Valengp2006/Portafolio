@@ -36,6 +36,9 @@ const { lang } = Astro.props;
                   <p class="faq-a">{f.a[lang]}</p>
                 </div>
               ))}
+              {"project" in s && s.project && (
+                <p class="service-project"><a class="link-underline" href={pagePath(lang, "projects", s.project.slug)}>{s.project.label[lang]}</a></p>
+              )}
             </div>
             <div class="service-image reveal">
               {s.image
@@ -76,7 +79,7 @@ const { lang } = Astro.props;
       font-weight: 600;
       font-size: 18px;
       line-height: 26px;
-      color: var(--figma-muted);
+      color: var(--figma-soft);
       margin: 0 0 16px 0;
     }
 
@@ -128,7 +131,7 @@ const { lang } = Astro.props;
       font-weight: 600; 
       font-size: 20px; 
       line-height: 30px;
-      color: var(--figma-muted); 
+      color: var(--figma-soft); 
       margin: 0 0 8px 0; 
     }
     .service-tagline { 
@@ -137,7 +140,7 @@ const { lang } = Astro.props;
       font-weight: 400;
       font-size: 18px; 
       line-height: 26px;
-      color: var(--figma-muted); 
+      color: var(--figma-soft); 
       margin: 0 0 24px 0; 
     }
     .service-body { 
@@ -148,6 +151,8 @@ const { lang } = Astro.props;
       margin: 0 0 24px 0; 
     }
 
+    .service-project { margin: 24px 0 0; }
+    .service-project a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; font-weight: 500; }
     .faq { margin-bottom: 24px; }
     .faq:last-child { margin-bottom: 0; }
     

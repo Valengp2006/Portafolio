@@ -9,7 +9,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui.projectsPage;
 const tiers = [byTier(1), byTier(2), byTier(3)];
-const cats = ["immersive", "ux", "vision", "av"] as const;
+const cats = ["immersive", "ux", "vision", "av", "gamification", "generative"] as const;
 ---
 <Layout
   lang={lang}
@@ -141,7 +141,7 @@ const cats = ["immersive", "ux", "vision", "av"] as const;
       font-weight: 600;
       font-size: 18px;
       line-height: 26px;
-      color: var(--figma-muted);
+      color: var(--figma-soft);
       margin: 0 0 16px 0;
     }
 
@@ -186,7 +186,7 @@ const cats = ["immersive", "ux", "vision", "av"] as const;
       .grid-wrap { grid-template-columns: 1fr; gap: 40px; padding-top: 24px; }
     }
   
-    .tier-title { font-family: var(--font-fraunces); font-weight: 600; font-size: 24px; color: var(--figma-muted); margin: 0 0 8px; }
+    .tier-title { font-family: var(--font-fraunces); font-weight: 600; font-size: 24px; color: var(--figma-soft); margin: 0 0 8px; }
     .tier-intro { font-family: var(--font-inter); font-size: 16px; color: var(--figma-soft); margin: 0 0 24px; }
     .tier-wrap { padding-top: 24px; padding-bottom: 24px; }
     .stack-list { display: flex; flex-direction: column; gap: 12px; }

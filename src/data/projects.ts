@@ -64,7 +64,7 @@ export type Block =
   | { type: "awards"; label?: L; items: Award[] }
   | { type: "links"; label?: L; items: Link[] };
 
-export type Category = "immersive" | "ux" | "vision" | "av";
+export type Category = "immersive" | "ux" | "vision" | "av" | "gamification" | "generative";
 
 export interface Project {
   slug: string;
@@ -90,6 +90,12 @@ export interface Project {
   coverAlt: L;
   /** Encuadre de la portada en el banner del proyecto (CSS object-position). */
   coverPosition?: string;
+  /** Banner de la página del proyecto, si debe ser un recorte distinto de la portada. */
+  banner?: string;
+  /** Proporción del banner (CSS aspect-ratio). Por defecto, 16 / 9. */
+  bannerRatio?: string;
+  /** Ancho máximo del banner en px, para no ampliar la imagen más allá de su tamaño real. */
+  bannerMax?: number;
   /** Aclaración visible sobre la imagen de portada. */
   coverNote?: L;
   /** Aviso visible bajo el banner (p. ej. ejercicio académico). */
@@ -189,6 +195,8 @@ export const projects: Project[] = [
     tint: "#E3E8F6",
     textColor: "#1F2B52",
     cover: "images/projects/dissonance/cover.webp",
+    banner: "images/projects/dissonance/banner.webp",
+    bannerRatio: "40 / 21",
     coverPosition: "center bottom",
     coverAlt: t(
       "Terminal de ATLAS-NET, web ficticia de la misión: «Revise la convocatoria y envíe su postulación»",
@@ -468,6 +476,7 @@ export const projects: Project[] = [
     tint: "#F7E4EC",
     textColor: "#6E2140",
     cover: "images/projects/muse/cover.jpg",
+    bannerRatio: "2860 / 984",
     coverAlt: t("Tres pantallas de la aplicación MUSE: concurso Artista de la Semana, galería de obras y eventos", "Three screens of the MUSE app: Artist of the Week contest, artwork gallery and events"),
     blocks: [
       CH.resumen,
@@ -834,6 +843,7 @@ export const projects: Project[] = [
     tint: "#F2E4D3",
     textColor: "#7A4718",
     cover: "images/projects/pasos-de-tradicion/cover.webp",
+    bannerMax: 1194,
     coverAlt: t("El Códice de los Pasos: bitácora de oficios abierta, con la página «El maestro de las andas» y una ilustración animada del tallador", "El Códice de los Pasos: an open logbook of trades, with the page “The master of the andas” and an animated illustration of the carver"),
     awards: pasosAwards,
     blocks: [
@@ -1011,6 +1021,7 @@ export const projects: Project[] = [
     tint: "#EEE9FA",
     textColor: "#4B3A9E",
     cover: "images/projects/cosmos/cover.jpg",
+    bannerRatio: "2400 / 828",
     coverAlt: t("La Luna de Cosmos: una esfera generativa de textura viva sobre fondo negro", "Cosmos' Moon: a generative sphere with a living texture on a black background"),
     blocks: [
       CH.resumen,
@@ -1156,7 +1167,7 @@ export const projects: Project[] = [
   {
     slug: "jardin-de-bruma",
     tier: 2,
-    categories: ["ux"],
+    categories: ["ux", "gamification"],
     title: "Jardín de Bruma",
     year: "2026",
     mode: "team",
@@ -1170,6 +1181,7 @@ export const projects: Project[] = [
     tint: "#F3E6EC",
     textColor: "#6B3F58",
     cover: "images/projects/jardin-de-bruma/cover.jpg",
+    bannerRatio: "12 / 5",
     coverAlt: t("Portada de Jardín de Bruma con flores de acuarela", "Jardín de Bruma cover with watercolor flowers"),
     note: t("Ejercicio académico con cliente: propuesta de diseño, sin implementación.", "Academic client exercise: design proposal, not implemented."),
     blocks: [
@@ -1208,7 +1220,7 @@ export const projects: Project[] = [
   {
     slug: "contemplar-lo-infinito",
     tier: 2,
-    categories: ["av"],
+    categories: ["av", "generative"],
     title: "Contemplar lo infinito",
     year: "2026",
     mode: "individual",
@@ -1222,6 +1234,7 @@ export const projects: Project[] = [
     tint: "#ECE8F7",
     textColor: "#3F336F",
     cover: "images/projects/contemplar/cover.jpg",
+    bannerRatio: "2 / 1",
     coverAlt: t("Clímax del ensayo: filamentos violetas y un sistema de cuerpos", "Rehearsal climax: violet filaments and a system of bodies"),
     blocks: [
       {
@@ -1273,7 +1286,7 @@ export const projects: Project[] = [
   {
     slug: "cauce",
     tier: 3,
-    categories: ["av"],
+    categories: ["av", "generative"],
     title: "Cauce",
     year: "2026",
     mode: "individual",
@@ -1338,7 +1351,7 @@ export const projects: Project[] = [
   {
     slug: "encantar",
     tier: 3,
-    categories: ["immersive"],
+    categories: ["immersive", "generative"],
     title: "Encantar", // Nombre nuevo (sin marca de terceros). Para cambiarlo: aquí y el slug de arriba.
     year: "2026",
     mode: "individual",
@@ -1352,6 +1365,8 @@ export const projects: Project[] = [
     tint: "#EFE7F6",
     textColor: "#52307A",
     cover: "images/projects/encantar/cover.jpg",
+    bannerRatio: "4 / 3",
+    bannerMax: 800,
     coverAlt: t("Una luz recorre una letra casi invisible sobre un cielo estrellado", "A light travels across a nearly invisible letter on a starry sky"),
     blocks: [
       {

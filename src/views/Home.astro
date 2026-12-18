@@ -11,6 +11,7 @@ const { lang } = Astro.props;
 const [first, ...pair] = featured;
 ---
 <Layout
+  classic
   lang={lang}
   title={home.title[lang]}
   description={meta.description[lang]}

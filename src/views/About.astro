@@ -72,7 +72,7 @@ const awards = ["dissonance", "pasos-de-tradicion"].flatMap((slug) => {
         <h2 class="skill-title">{about.awardsTitle[lang]}</h2>
         <p class="award-note">{about.awardsNote[lang]}</p>
         <ul class="award-list">
-          {awards.map((a) => <li>★ {a.kind ? `${a.kind[lang]}, ` : ""}{a.title[lang]} <span style="color:var(--figma-muted)">· {a.project}</span></li>)}
+          {awards.map((a) => <li>★ {a.kind ? `${a.kind[lang]}, ` : ""}{a.title[lang]} <span style="color: var(--figma-soft)">· {a.project}</span></li>)}
         </ul>
       </div>
     </section>
@@ -107,7 +107,7 @@ const awards = ["dissonance", "pasos-de-tradicion"].flatMap((slug) => {
       font-weight: 600;
       font-size: 18px;
       line-height: 26px;
-      color: var(--figma-muted);
+      color: var(--figma-soft);
       margin: 0 0 16px 0;
     }
 
@@ -180,7 +180,7 @@ const awards = ["dissonance", "pasos-de-tradicion"].flatMap((slug) => {
     }
     .pills { display: flex; flex-wrap: wrap; gap: 10px; }
     .tool-group { margin-bottom: 26px; }
-    .tool-group-t { font-family: var(--font-inter); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--figma-muted); margin: 0 0 10px; }
+    .tool-group-t { font-family: var(--font-inter); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--figma-soft); margin: 0 0 10px; }
     
     /* ESTILOS EXACTOS DE LOS TAGS DE FIGMA */
     .tag-pill {
@@ -206,7 +206,7 @@ const awards = ["dissonance", "pasos-de-tradicion"].flatMap((slug) => {
     .groups-col .tool-group:last-child { margin-bottom: 0; }
     .aside-col { display: grid; gap: 36px; align-content: start; }
     .tag-pill { border-radius: 18px; }
-    .lvl { color: var(--figma-muted); font-size: 13px; }
+    .lvl { color: var(--figma-soft); font-size: 13px; }
     .train { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
     .train li { font-family: var(--font-inter); font-size: 15px; line-height: 1.5; color: var(--figma-soft); padding-left: 16px; position: relative; margin: 0; }
     .train li::before { content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--figma-muted); }

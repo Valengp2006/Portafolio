@@ -4,6 +4,7 @@
 import Layout from "../layouts/Layout.astro";
 import ProjectDeck from "../components/ProjectDeck.astro";
 import ProjectSheets from "../components/ProjectSheets.astro";
+import MoreProjects from "../components/MoreProjects.astro";
 import HomeSections from "../components/HomeSections.astro";
 import { heroCards } from "../data/experience";
 import { asset, pagePath, other, type Lang } from "../i18n";
@@ -16,7 +17,6 @@ const { lang } = Astro.props;
   lang={lang}
   title={home.title[lang]}
   description={meta.description[lang]}
-  quickBar
   selfHref={pagePath(lang, "home")}
   altHref={pagePath(other(lang), "home")}
 >
@@ -55,6 +55,7 @@ const { lang } = Astro.props;
     </section>
 
     <ProjectDeck lang={lang} />
+    <MoreProjects lang={lang} />
     <HomeSections lang={lang} />
   </main>
 
@@ -167,7 +168,7 @@ const { lang } = Astro.props;
     padding: 2px 10px;
     border-radius: 999px;
     background: var(--tint);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--ink);
   }
   .xp-card-tag::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }

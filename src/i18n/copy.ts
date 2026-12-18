@@ -15,6 +15,7 @@ export const meta = {
 } satisfies Record<string, L | Record<string, string>>;
 
 export const ui = {
+  shareAlt: { es: "Portafolio de Valentina Garzón: diseño de experiencias interactivas e inmersivas", en: "Valentina Garzón's portfolio: interactive and immersive experience design" },
   nav: {
     about: { es: "Sobre mí", en: "About" },
     projects: { es: "Proyectos", en: "Projects" },
@@ -62,6 +63,8 @@ export const ui = {
       ux: { es: "UX/UI", en: "UX/UI" },
       vision: { es: "Visión artificial", en: "Computer vision" },
       av: { es: "Audiovisual", en: "Audiovisual" },
+      gamification: { es: "Gamificación", en: "Gamification" },
+      generative: { es: "Sistemas generativos", en: "Generative systems" },
     },
     countOne: { es: "1 proyecto", en: "1 project" },
     countMany: { es: "proyectos", en: "projects" },
@@ -76,6 +79,7 @@ export const ui = {
 export const experience = {
   quickLabel: { es: "Accesos rápidos", en: "Quick access" },
   cv: { es: "CV", en: "CV" },
+  moreTitle: { es: "Más proyectos", en: "More projects" },
   cardsLabel: { es: "Proyectos", en: "Projects" },
   close: { es: "Cerrar", en: "Close" },
   openPage: { es: "Abrir como página", en: "Open as a page" },
@@ -179,20 +183,20 @@ export const home = {
 export const about = {
   title: { es: "Sobre mí — Valentina Garzón", en: "About — Valentina Garzón" },
   eyebrow: { es: "Sobre mí", en: "About me" },
-  h1: { es: "Diseñadora UX/UI y de producto", en: "UX/UI & product designer" },
+  h1: { es: "Diseño de experiencias, de la investigación al prototipo", en: "Experience design, from research to prototype" },
   // TODO: actualizar semestre al pasar a octavo (primer párrafo, en ES y EN; ver también el hero de Inicio).
   body: {
     es: [
       "Soy Valentina, estudiante de séptimo semestre de Ingeniería en Diseño de Entretenimiento Digital en la Universidad Pontificia Bolivariana (UPB), en Medellín. Diseño productos y experiencias digitales que parten de la investigación y terminan en prototipos que se pueden probar con personas.",
       "Mi enfoque está en las experiencias interactivas: desde una app social para artistas hasta una experiencia inmersiva en VR o una instalación audiovisual. Me interesa que la tecnología quede en segundo plano y que lo que se note sea la experiencia de quien la usa.",
-      "Diseño la experiencia, las reglas de interacción y el prototipo; para la programación (p5.js, ml5.js, JavaScript) me apoyo en herramientas de IA, y estoy aprendiendo Unity de forma más autónoma.",
+      "Diseño la experiencia, las reglas de interacción y el prototipo, y me apoyo en herramientas de IA para implementarla. Estoy aprendiendo Unity de forma más autónoma.",
       "He desarrollado proyectos académicos para marcas, patrimonio cultural y problemáticas sociales. Me gusta especialmente el patrimonio digital: que las comunidades sean protagonistas de su propia memoria y no solo sujetos de documentación.",
       "Estoy buscando prácticas para el semestre 2027-2 y también estoy abierta a proyectos freelance.",
     ],
     en: [
       "I'm Valentina, a seventh-semester student of Digital Entertainment Design Engineering at Universidad Pontificia Bolivariana (UPB) in Medellín. I design digital products and experiences that start from research and end in prototypes that can be tested with people.",
       "My focus is interactive experiences: from a social app for artists to an immersive VR experience or an audiovisual installation. I want the technology to stay in the background so that what stands out is the experience of the person using it.",
-      "I design the experience, the interaction rules, and the prototype; for coding (p5.js, ml5.js, JavaScript) I work with AI tools, and I'm learning Unity more independently.",
+      "I design the experience, the interaction rules, and the prototype, and I rely on AI tools to implement it. I'm learning Unity more independently.",
       "I've developed academic projects for brands, cultural heritage and social issues. I'm especially drawn to digital heritage: communities as protagonists of their own memory, not just subjects of documentation.",
       "I'm looking for an internship for the 2027-2 term and I'm also open to freelance projects.",
     ],
@@ -219,7 +223,7 @@ export const about = {
     {
       title: { es: "Experiencias interactivas", en: "Interactive experiences" },
       items: [
-        { name: { es: "Diseño de experiencias de VR y AR", en: "VR and AR experience design" } },
+        { name: { es: "Diseño de experiencia para VR y AR (proyectos académicos)", en: "Experience design for VR and AR (academic projects)" } },
         { name: { es: "Diseño de interacción", en: "Interaction design" } },
         { name: { es: "Unity", en: "Unity" }, level: { es: "básico", en: "basic" } },
         { name: { es: "TouchDesigner", en: "TouchDesigner" }, level: { es: "básico-intermedio", en: "basic-intermediate" } },
@@ -227,13 +231,9 @@ export const about = {
       ],
     },
     {
-      title: { es: "Desarrollo web", en: "Web development" },
-      items: [{ name: { es: "JavaScript, HTML y CSS", en: "JavaScript, HTML and CSS" }, level: { es: "básico; con asistencia de IA", en: "basic; with AI assistance" } }],
-    },
-    {
       title: { es: "IA generativa", en: "Generative AI" },
       items: [
-        { name: { es: "Prototipado y programación asistida por IA", en: "AI-assisted prototyping and coding" } },
+        { name: { es: "Prototipado y programación asistidos por IA", en: "AI-assisted prototyping and coding" } },
         { name: { es: "Producción de video con Luma AI", en: "Video production with Luma AI" } },
       ],
     },
@@ -250,7 +250,6 @@ export const about = {
   trainingTitle: { es: "Formación en curso", en: "Ongoing training" },
   training: [
     { es: "Especialización de diseño UX/UI: de la investigación a la accesibilidad (Domestika)", en: "UX/UI design specialization: from research to accessibility (Domestika)" },
-    { es: "Basics: Unity (Domestika)", en: "Basics: Unity (Domestika)" },
   ],
   languages: { es: ["Español (nativo)", "Inglés (intermedio-alto, B2)"], en: ["Spanish (native)", "English (upper-intermediate, B2)"] },
   awardsEyebrow: { es: "Reconocimientos", en: "Recognitions" },
@@ -266,10 +265,36 @@ export const services = {
   eyebrow: { es: "Servicios", en: "Services" },
   h1: { es: "¿En qué puedo ayudarte?", en: "How can I help?" },
   body: {
-    es: "Trabajo de la investigación al prototipo, en proyectos de producto digital, gamificación para emprendimientos, experiencias interactivas y patrimonio cultural. Disponible para prácticas 2027-2 y freelance.",
-    en: "I work from research to prototype on digital product, gamification for small businesses, interactive experiences, and cultural heritage projects. Available for 2027-2 internships and freelance.",
+    es: "Trabajo de la investigación al prototipo, en experiencias interactivas, UX/UI de producto digital, patrimonio cultural y gamificación para emprendimientos. Disponible para prácticas 2027-2 y freelance.",
+    en: "I work from research to prototype on interactive experiences, digital product UX/UI, cultural heritage, and gamification for small businesses. Available for 2027-2 internships and freelance.",
   },
   items: [
+    {
+      title: { es: "Experiencias interactivas para eventos e instalaciones", en: "Interactive experiences for events and installations" },
+      tagline: { es: "Experiencias donde la audiencia se vuelve parte de la obra.", en: "Experiences where the audience becomes part of the work." },
+      body: {
+        es: "Instalaciones, experiencias inmersivas y sistemas en tiempo real que combinan interacción, sonido e imagen para marcas, eventos y espacios culturales.",
+        en: "Installations, immersive experiences, and real-time systems that combine interaction, sound, and image for brands, events, and cultural spaces.",
+      },
+      image: "images/servicios/experiencias-interactivas.webp" as string | null,
+      accent: "#2B3A67",
+      faqs: [
+        {
+          q: { es: "¿Qué tipo de proyectos haces?", en: "What kinds of projects do you do?" },
+          a: {
+            es: "Experiencias con cámara y gestos, como Orquesta Corporal (proyecto académico), pensadas para eventos y activaciones; interfaces web para instalaciones y performances en vivo; y diseño de experiencia para VR y AR (proyectos académicos).",
+            en: "Camera- and gesture-based experiences, like Orquesta Corporal (an academic project), designed for events and activations; web interfaces for installations and live performances; and experience design for VR and AR (academic projects).",
+          },
+        },
+        {
+          q: { es: "¿Con qué tecnologías trabajas?", en: "What technologies do you work with?" },
+          a: {
+            es: "Diseño y prototipo con Figma, Unity, TouchDesigner, p5.js y ml5.js, con apoyo de IA para la implementación.",
+            en: "I design and prototype with Figma, Unity, TouchDesigner, p5.js and ml5.js, using AI support for implementation.",
+          },
+        },
+      ],
+    },
     {
       title: { es: "Investigación UX y diseño UI de producto", en: "UX research and product UI design" },
       tagline: { es: "Interfaces claras que nacen de entender a las personas.", en: "Clear interfaces that come from understanding people." },
@@ -297,6 +322,17 @@ export const services = {
       ],
     },
     {
+      title: { es: "Patrimonio cultural e impacto social", en: "Cultural heritage and social impact" },
+      tagline: { es: "Llevar la memoria y las comunidades a experiencias digitales.", en: "Bringing memory and communities into digital experiences." },
+      body: { es: "Investigación de campo, narrativa y producción digital para documentar tradiciones y crear espacios seguros y participativos.", en: "Field research, storytelling and digital production to document traditions and create safe, participatory spaces." },
+      image: "images/servicios/patrimonio-cultural.webp" as string | null,
+      accent: "#B5651D",
+      faqs: [
+        { q: { es: "¿Combinas investigación y producción?", en: "Do you combine research and production?" }, a: { es: "Sí: la investigación documental y de campo es la base de lo que se diseña y se produce.", en: "Yes: documentary and field research is the base of what gets designed and produced." } },
+        { q: { es: "¿Se puede adaptar a museos o comunidades?", en: "Can it be adapted to museums or communities?" }, a: { es: "Sí, las experiencias se diseñan para espacios expositivos, comunidades locales o plataformas web accesibles.", en: "Yes, experiences are designed for exhibition spaces, local communities or accessible web platforms." } },
+      ],
+    },
+    {
       title: { es: "Gamificación y fidelización para emprendimientos", en: "Gamification and loyalty for small businesses" },
       tagline: {
         es: "Una comunidad que compra, vuelve y recomienda, sin recompensas que el negocio no pueda sostener.",
@@ -307,6 +343,7 @@ export const services = {
         en: "Design of point, rank, and reward systems for small businesses, based on how their customers buy today and what the business can afford.",
       },
       image: "images/servicios/gamificacion.webp" as string | null,
+      project: { slug: "jardin-de-bruma", label: { es: "Ver el proyecto: Jardín de Bruma", en: "View the project: Jardín de Bruma" } },
       accent: "#8E5F78",
       faqs: [
         {
@@ -325,43 +362,6 @@ export const services = {
         },
       ],
     },
-    {
-      title: { es: "Experiencias interactivas para eventos e instalaciones", en: "Interactive experiences for events and installations" },
-      tagline: { es: "Experiencias donde la audiencia se vuelve parte de la obra.", en: "Experiences where the audience becomes part of the work." },
-      body: {
-        es: "Instalaciones, experiencias inmersivas y sistemas en tiempo real que combinan interacción, sonido e imagen para marcas, eventos y espacios culturales.",
-        en: "Installations, immersive experiences, and real-time systems that combine interaction, sound, and image for brands, events, and cultural spaces.",
-      },
-      image: "images/servicios/experiencias-interactivas.webp" as string | null,
-      accent: "#2B3A67",
-      faqs: [
-        {
-          q: { es: "¿Qué tipo de proyectos haces?", en: "What kinds of projects do you do?" },
-          a: {
-            es: "Experiencias con cámara y gestos para eventos y activaciones de marca, interfaces web para instalaciones y performances en vivo, y experiencias de VR y realidad aumentada.",
-            en: "Camera- and gesture-based experiences for events and brand activations, web interfaces for installations and live performances, and VR and augmented reality experiences.",
-          },
-        },
-        {
-          q: { es: "¿Con qué tecnologías trabajas?", en: "What technologies do you work with?" },
-          a: {
-            es: "Diseño y prototipo con Figma, Unity, TouchDesigner, p5.js y ml5.js, con apoyo de IA para la implementación.",
-            en: "I design and prototype with Figma, Unity, TouchDesigner, p5.js and ml5.js, using AI support for implementation.",
-          },
-        },
-      ],
-    },
-    {
-      title: { es: "Patrimonio cultural e impacto social", en: "Cultural heritage and social impact" },
-      tagline: { es: "Llevar la memoria y las comunidades a experiencias digitales.", en: "Bringing memory and communities into digital experiences." },
-      body: { es: "Investigación de campo, narrativa y producción digital para documentar tradiciones y crear espacios seguros y participativos.", en: "Field research, storytelling and digital production to document traditions and create safe, participatory spaces." },
-      image: "images/servicios/patrimonio-cultural.webp" as string | null,
-      accent: "#B5651D",
-      faqs: [
-        { q: { es: "¿Combinas investigación y producción?", en: "Do you combine research and production?" }, a: { es: "Sí: la investigación documental y de campo es la base de lo que se diseña y se produce.", en: "Yes: documentary and field research is the base of what gets designed and produced." } },
-        { q: { es: "¿Se puede adaptar a museos o comunidades?", en: "Can it be adapted to museums or communities?" }, a: { es: "Sí, las experiencias se diseñan para espacios expositivos, comunidades locales o plataformas web accesibles.", en: "Yes, experiences are designed for exhibition spaces, local communities or accessible web platforms." } },
-      ],
-    },
   ],
 } as const;
 
@@ -370,13 +370,13 @@ export const contact = {
   eyebrow: { es: "Contacto", en: "Contact" },
   h1: { es: "¿Trabajamos juntos?", en: "Shall we work together?" },
   body: {
-    es: "Busco prácticas para el semestre 2027-2 y estoy abierta a proyectos freelance. Si tienes un reto de producto, una experiencia interactiva o una iniciativa cultural o social, cuéntame.",
-    en: "I'm looking for an internship for the 2027-2 term and open to freelance projects. If you have a product challenge, an interactive experience or a cultural or social initiative, tell me about it.",
+    es: "Busco prácticas para el semestre 2027-2 y estoy abierta a proyectos freelance. Si tienes una experiencia interactiva, un reto de UX/UI o una iniciativa cultural o social, cuéntame.",
+    en: "I'm looking for an internship for the 2027-2 term and open to freelance projects. If you have an interactive experience, a UX/UI challenge or a cultural or social initiative, tell me about it.",
   },
   info: [
     { label: { es: "Ubicación", en: "Location" }, body: { es: "Medellín, Colombia", en: "Medellín, Colombia" } },
     { label: { es: "Disponibilidad", en: "Availability" }, body: { es: "Prácticas 2027-2 · Freelance", en: "Internship 2027-2 · Freelance" } },
-    { label: { es: "Enfoque", en: "Focus" }, body: { es: "UX/UI · Producto · Experiencias interactivas · Gamificación", en: "UX/UI · Product · Interactive experiences · Gamification" } },
+    { label: { es: "Enfoque", en: "Focus" }, body: { es: "Experiencias interactivas · UX/UI · Investigación de usuarios", en: "Interactive experiences · UX/UI · User research" } },
   ],
   linkedin: { es: "LinkedIn", en: "LinkedIn" },
   github: { es: "GitHub", en: "GitHub" },

@@ -32,7 +32,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
               <span class="deck-veil" aria-hidden="true"></span>
             </a>
             <div class="deck-info">
-              <p class="deck-num">{num(i)} / {total}</p>
+              <p class="deck-num" aria-hidden="true">{num(i)} / {total}</p>
               <h3>{p.title}</h3>
               <ul class="deck-tags">
                 {p.tags.map((tag) => <li>{tag[lang]}</li>)}
@@ -49,7 +49,6 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
       })}
     </ol>
   </div>
-  <p class="deck-all"><a class="link-underline" href={pagePath(lang, "projects")}>{ui.common.allProjects[lang]}</a></p>
 </section>
 
 <script>
@@ -188,7 +187,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
   .deck-num { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--ink-soft); margin: 0 0 4px; }
   h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 3vw, 40px); line-height: 1.12; margin: 0 0 14px; }
   .deck-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; }
-  .deck-tags li { margin: 0; padding: 3px 11px; border-radius: 999px; background: var(--tint); font-size: 12.5px; }
+  .deck-tags li { margin: 0; padding: 3px 11px; border-radius: 999px; background: var(--tint); font-size: 13px; }
   .deck-meta, .deck-note { font-size: 13px; color: var(--ink-soft); margin: 0 0 10px; }
   .deck-summary { font-size: 15.5px; line-height: 1.6; color: var(--ink-soft); margin: 0 0 12px; }
   .deck-role { font-size: 14px; margin: 0 0 12px; }

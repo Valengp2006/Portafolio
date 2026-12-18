@@ -7,8 +7,8 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/valentina-garzon-perez",
   // CV publicado en public/cv/, uno por idioma. El nombre del archivo es el que ve la persona al descargarlo (cada PDF lleva también título y autor propios).
   cv: {
-    es: "cv/CV-Valentina-Garzon-Perez-UX-UI.pdf",
-    en: "cv/CV-Valentina-Garzon-Perez-UX-UI-EN.pdf",
+    es: "cv/CV-Valentina-Garzon-Perez.pdf",
+    en: "cv/CV-Valentina-Garzon-Perez-EN.pdf",
   },
   location: "Medellín, Colombia",
   year: 2026,

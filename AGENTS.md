@@ -42,7 +42,7 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 
 ## Decisiones tomadas
 
-- **CV en español y en inglés (12-dic-2026):** `public/cv/CV-Valentina-Garzon-Perez-UX-UI.pdf` (ES) y `…-EN.pdf` (EN), hechos en Canva, con título y autor propios en los metadatos. `site.cv` tiene una ruta por idioma y el botón de Contacto descarga el que corresponde. Listan Dissonance, MUSE, Orquesta Corporal y Pasos de Tradición. Coinciden con el portafolio en la realidad aumentada de Pasos y en las fechas de Orquesta.
+- **CV en español y en inglés (12-dic-2026):** `public/cv/CV-Valentina-Garzon-Perez.pdf` (ES) y `…-EN.pdf` (EN), hechos en Canva, con título y autor propios en los metadatos. `site.cv` tiene una ruta por idioma y el botón de Contacto descarga el que corresponde. Listan Dissonance, MUSE, Orquesta Corporal y Pasos de Tradición. Coinciden con el portafolio en la realidad aumentada de Pasos y en las fechas de Orquesta.
 - **Hero de Inicio (1-dic-2026):** dos niveles de texto: título grande "Diseño de experiencias interactivas e inmersivas" / "Interactive and Immersive Experience Design" y, debajo, la frase de apoyo "Narrativa, UX/UI e investigación de usuarios: del concepto al prototipo" / "Narrative, UX/UI and user research: from concept to prototype" (`home.h1` y `home.tagline` en `copy.ts`), sin línea intermedia. El `<title>` y la meta description de Inicio (`meta` en `copy.ts`) usan el mismo posicionamiento. Otras frases del sitio que aún dicen "producto" no se cambiaron: ver la lista entregada a Valentina.
 - **Orden y niveles (27-nov-2026):** el inicio destaca solo tres (`featured`): Dissonance, MUSE y Orquesta Corporal. Casos principales (`tier: 1`, página completa): Dissonance, MUSE, Orquesta Corporal, Pasos de Tradición y Cosmos. "También" (`tier: 2`, versión corta): Jardín de Bruma y Contemplar lo infinito. "Laboratorio" (`tier: 3`, versión corta): Cauce y Encantar. Astrozoa queda fuera. El orden del arreglo es el de prev/siguiente. La home ya no tiene la fila extra de proyectos de nivel 2.
 - **Estructura de caso principal (27-nov-2026):** nueve secciones numeradas (constante `CH` en `projects.ts`): 1 Resumen (materia y año) · 2 Rol y equipo (dos columnas: Mi parte / En equipo; lo que hicieron otras personas va como crédito en la última línea de En equipo, y en los individuales como crédito a terceros. No volver a crear la tarjeta "No fue mío") · 3 Reto · 4 Investigación y concepto · 5 Diseño y proceso · 6 Evidencias · 7 Pruebas o resultados (en Dissonance, "Pruebas de usabilidad": grupo pequeño de participantes, hallazgo → cambio) · 8 Aprendizajes · 9 Enlaces. Las versiones cortas usan solo resumen, idea, evidencias y enlaces.
@@ -106,6 +106,18 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 - El inicio termina con Sobre mí, Servicios y Contacto (`src/components/HomeSections.astro`), con los mismos textos de `copy.ts` que sus páginas.
 - Móvil: las tarjetas del hero son una tira horizontal y la lista de proyectos no fija el scroll. Las fuentes se cargan sin bloquear solo en la experiencia. Lighthouse local (14-dic-2026): 100 en rendimiento y accesibilidad, ES y EN, móvil y escritorio.
 - Movimiento: GSAP, cargado solo con puntero fino, ancho ≥ 720 px y sin `prefers-reduced-motion`. Todo el contenido está en HTML.
+
+## Ajustes de la auditoría (16-dic-2026)
+
+- Barra única en todo el sitio (`QuickBar.astro`): Proyectos, Sobre mí, Servicios, Contacto, CV y ES/EN, con anclas al inicio. `Nav.astro` queda solo para la versión clásica. Un solo `header` y un solo `nav` por página.
+- Las fichas del inicio traen su contenido de `/proyectos/<slug>/` al abrirse; no volver a renderizar los `blocks` en el HTML del inicio.
+- Bajo la pila hay "Más proyectos" (`MoreProjects.astro`): los proyectos con `tier` distinto de 1, con miniatura en `public/images/experiencia/<slug>.webp`.
+- Filtros nuevos: `gamification` y `generative`.
+- Imágenes para compartir (1200×630) en `public/images/og/`, una por proyecto (`<slug>.jpg`) e `inicio-es|en.jpg` (la del inicio está por confirmar).
+- Portada de cada proyecto: campos opcionales `banner`, `bannerRatio` y `bannerMax` en `projects.ts`.
+- CV: los enlaces apuntan a `cv/CV-Valentina-Garzon-Perez.pdf` y `…-EN.pdf` (los PDF del 12-dic renombrados, 17-dic-2026; no hay versiones nuevas).
+- Habilidades: ya no hay grupo "Desarrollo web" ni "Basics: Unity" en formación (reemplaza lo dicho más arriba sobre esos dos).
+- Texto de etiquetas y pies a 13 px o más; toques de 44 px en móvil; no usar `--ink-muted` como color de texto (no alcanza AA).
 
 ## Estado actual
 

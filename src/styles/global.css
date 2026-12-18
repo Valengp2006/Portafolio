@@ -114,3 +114,18 @@ li { margin-bottom: 4px; }
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
+
+/* Zonas de toque: 44 px en móvil y nunca menos de 24 px. */
+.has-quick .link-underline,
+.has-quick .pn-all,
+.has-quick .deck-link,
+.has-quick .home.contact .mail a,
+.has-quick .home.contact .links a { display: inline-flex; align-items: center; min-height: 44px; }
+.has-quick .pn-all { justify-content: center; }
+.has-quick .filter { min-height: 36px; }
+@media (max-width: 719px) { .has-quick .filter { min-height: 44px; } }
+
+/* Anillo de foco visible en todo el sitio. */
+:where(a, button, summary, video, iframe, [tabindex]):focus-visible { outline: 2px solid var(--ink) !important; outline-offset: 3px !important; }
+.card-hero:focus-visible, .yt-play:focus-visible, li a:focus-visible:has(> img) { outline-offset: -3px !important; }
+.yt-play:focus-visible { outline-color: #faf7f2 !important; box-shadow: inset 0 0 0 5px #1f1b16; }

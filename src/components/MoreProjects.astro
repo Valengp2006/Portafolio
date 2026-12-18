@@ -1,0 +1,53 @@
+---
+// Los proyectos que no están en la pila, en tarjetas compactas y sin animación.
+// Textos y atribuciones salen de `projects.ts`, los mismos de /proyectos/.
+import { published } from "../data/projects";
+import { asset, pagePath, type Lang } from "../i18n";
+import { ui, experience } from "../i18n/copy";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const rest = published.filter((p) => p.tier !== 1);
+---
+<section class="more" id="mas-proyectos" aria-labelledby="more-title">
+  <div class="inner">
+    <h2 id="more-title">{experience.moreTitle[lang]}</h2>
+    <ul class="grid">
+      {rest.map((p) => (
+        <li>
+          <a href={pagePath(lang, "projects", p.slug)}>
+            {p.cover && <img src={asset(`images/experiencia/${p.slug}.webp`)} width="560" height="350" alt="" loading="lazy" decoding="async" />}
+            <span class="body">
+              <h3>{p.title}</h3>
+              <span class="tags">{p.tags.map((tag) => <span style={`background:${p.tint}; color:${p.textColor};`}>{tag[lang]}</span>)}</span>
+              <span class="meta">{ui.card.academic[lang]} · {ui.card[p.mode][lang]}</span>
+              <span class="role"><strong>{ui.card.myRole[lang]}:</strong> {p.roleLine[lang]}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="all"><a href={pagePath(lang, "projects")}>{ui.common.allProjects[lang]}</a></p>
+  </div>
+</section>
+
+<style>
+  .more { border-top: 1px solid var(--line); }
+  .inner { max-width: 1320px; margin: 0 auto; padding: clamp(56px, 8vh, 96px) clamp(20px, 5vw, 80px); }
+  h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 32px; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  li { margin: 0; }
+  li a { display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  li a:hover { border-color: var(--ink-muted); }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--line); }
+  .body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 16px 20px; }
+  h3 { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.25; margin: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span { font-size: 13px; line-height: 18px; padding: 4px 9px; border-radius: 999px; }
+  .meta { font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
+  .role { font-size: 14px; line-height: 1.45; }
+  .all { text-align: center; margin: 36px 0 0; }
+  .all a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 500; }
+  @media (max-width: 1099px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 719px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

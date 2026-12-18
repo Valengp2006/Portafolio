@@ -15,12 +15,14 @@ const pad = (n: number) => String(n).padStart(2, "0");
 // Los casos principales se dividen en secciones numeradas; dentro de ellas las etiquetas bajan a h3.
 const chapters = blocks.filter((b) => b.type === "chapter");
 const Label = chapters.length > 0 ? "h3" : "h2";
+// Nivel de los títulos dentro de un bloque: uno por debajo de su etiqueta, o el de la etiqueta si no tiene.
+const titleTag = (b: { label?: unknown }) => (b.label ? (chapters.length > 0 ? "h4" : "h3") : Label);
 const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two" : "");
 ---
 <div class="vb-root" style={`--accent:${accent}`}>
-{blocks.map((b) => b.type === "chapter" ? (
+{blocks.map((b) => { const Title = titleTag(b); return b.type === "chapter" ? (
   <div class="vb-chapter wrap">
-    <h2 class="chapter-title"><span class="chapter-n">{pad(chapters.indexOf(b) + 1)}</span>{tr(b.title)}</h2>
+    <h2 class="chapter-title"><span class="chapter-n" aria-hidden="true">{pad(chapters.indexOf(b) + 1)}</span>{tr(b.title)}</h2>
   </div>
 ) : (
   <section class="vb wrap reveal">
@@ -46,8 +48,8 @@ const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two"
       <div class="grid cards">
         {b.items.map((c, i) => (
           <div class="card">
-            <span class="card-n">{pad(i + 1)}</span>
-            <h4 class="card-t">{tr(c.title)}</h4>
+            <span class="card-n" aria-hidden="true">{pad(i + 1)}</span>
+            <Title class="card-t">{tr(c.title)}</Title>
             <p class="card-b">{tr(c.body)}</p>
           </div>
         ))}
@@ -58,8 +60,8 @@ const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two"
       <ol class="grid steps">
         {b.items.map((c, i) => (
           <li class="card step-card">
-            <span class="card-n">{pad(i + 1)}</span>
-            <h4 class="card-t">{tr(c.title)}</h4>
+            <span class="card-n" aria-hidden="true">{pad(i + 1)}</span>
+            <Title class="card-t">{tr(c.title)}</Title>
             <p class="card-b">{tr(c.body)}</p>
           </li>
         ))}
@@ -70,7 +72,7 @@ const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two"
       <div class="grid cols">
         {b.items.map((c) => (
           <div class="col">
-            <h4 class="col-h">{tr(c.title)}</h4>
+            <Title class="col-h">{tr(c.title)}</Title>
             <ul class="col-ul">
               {c.bullets.map((x) => <li>{tr(x)}</li>)}
             </ul>
@@ -83,7 +85,7 @@ const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two"
       <div class={`grid pairs ${b.items.length % 2 === 0 ? "even" : ""}`}>
         {b.items.map((c) => (
           <div class="card">
-            {c.title && <h4 class="card-t">{tr(c.title)}</h4>}
+            {c.title && <Title class="card-t">{tr(c.title)}</Title>}
             <dl class="pair-dl">
               <dt>{tr(b.a)}</dt>
               <dd>{tr(c.a)}</dd>
@@ -180,22 +182,11 @@ const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two"
       </ul>
     )}
   </section>
-))}
+); })}
 </div>
 
 <script>
-  document.querySelectorAll<HTMLElement>(".yt-frame").forEach((box) => {
-    const btn = box.querySelector("button");
-    btn?.addEventListener("click", () => {
-      const id = box.dataset.yt;
-      const f = document.createElement("iframe");
-      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
-      f.title = box.dataset.title || "Video";
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      f.allowFullscreen = true;
-      box.replaceChildren(f);
-    });
-  });
+  import "../scripts/youtube";
 </script>
 
 <style>
@@ -206,7 +197,7 @@ const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two"
   .vb-text { font-size: 18px; line-height: 1.65; color: var(--ink-soft); margin: 0; max-width: 900px; }
   .vb-chapter { padding-top: 40px; padding-bottom: 0; }
   .chapter-title { display: flex; align-items: baseline; gap: 16px; margin: 0; padding-top: 28px; border-top: 1px solid var(--line); font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.2; color: var(--ink); }
-  .chapter-n { font-size: 15px; font-weight: 600; letter-spacing: 0.06em; color: var(--ink-muted); }
+  .chapter-n { font-size: 15px; font-weight: 600; letter-spacing: 0.06em; color: var(--ink-soft); }
   .vb-root > :first-child.vb-chapter { padding-top: 24px; }
   .vb-root > :first-child.vb-chapter .chapter-title { border-top: 0; padding-top: 8px; }
   .vb-root > :last-child { padding-bottom: 40px; }
@@ -215,13 +206,13 @@ const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two"
 
   /* Tarjetas neutras de la paleta del sitio */
   .card { background: var(--surface-warm); border: 1px solid var(--line); border-radius: 16px; padding: 24px 24px 22px; }
-  .card-n { display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: 0.04em; color: var(--ink-muted); margin-bottom: 10px; }
+  .card-n { display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: 0.04em; color: var(--ink-soft); margin-bottom: 10px; }
   .card-t { font-family: var(--font-display); font-weight: 600; font-size: 21px; line-height: 1.25; margin: 0 0 8px; color: var(--ink); }
   .card-b { font-size: 15.5px; line-height: 1.65; color: var(--ink-soft); margin: 0; }
 
   .facts { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
   .fact { background: var(--surface-warm); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
-  .fact-l { font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); margin: 0 0 6px; }
+  .fact-l { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
   .fact-v { font-size: 17px; line-height: 1.45; color: var(--ink); margin: 0; }
 
   .statement { font-family: var(--font-display); font-size: 27px; line-height: 1.4; color: var(--ink); margin: 0; max-width: 900px; font-variation-settings: "SOFT" 0, "WONK" 1; }
@@ -240,7 +231,7 @@ const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two"
   .pairs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pairs.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pair-dl { margin: 0; }
-  .pair-dl dt { font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); margin: 0 0 6px; }
+  .pair-dl dt { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
   .pair-dl dt.pair-b { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink); }
   .pair-dl dd { margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--ink-soft); }
 
@@ -260,7 +251,7 @@ const galleryCols = (n: number) => (n === 1 ? "one" : n === 2 || n === 4 ? "two"
   .gallery-grid.one { grid-template-columns: minmax(0, 900px); }
   .gallery-grid figure { margin: 0; }
   .gallery-grid img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 12px; background: var(--line); }
-  .gallery-grid figcaption { font-size: 13px; color: var(--ink-muted); margin-top: 8px; line-height: 18px; }
+  .gallery-grid figcaption { font-size: 13px; color: var(--ink-soft); margin-top: 8px; line-height: 18px; }
 
   .videos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0 auto; justify-content: center; max-width: 1100px; }
   .videos-grid.odd .video-card:last-child { grid-column: 1 / -1; width: calc(50% - 12px); justify-self: center; }

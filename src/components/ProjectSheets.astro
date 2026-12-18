@@ -1,6 +1,7 @@
 ---
 // Fase 3: la ficha de cada proyecto, que se "levanta" desde su tarjeta.
-// El contenido son los mismos `blocks` de la página del proyecto: textos y atribuciones no se duplican.
+// Aquí solo va la portada de cada ficha. El contenido se trae de la página del proyecto al abrirla,
+// así no se duplica en el HTML del inicio. VisualBlocks se importa para que sus estilos estén cargados.
 // Sin JavaScript las fichas no se muestran y los enlaces abren la página del proyecto.
 import VisualBlocks from "./VisualBlocks.astro";
 import { heroCards } from "../data/experience";
@@ -17,24 +18,24 @@ const { lang } = Astro.props;
     const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
     const chapters = blocks.flatMap((b) => (b.type === "chapter" ? [b.title[lang]] : []));
     return (
-      <dialog class="sheet" data-slug={p.slug} aria-labelledby={`ficha-${p.slug}`} style={`--accent:${c.accent}; --tint:${c.tint};`}>
-        <div class="sheet-scroll">
+      <dialog class="sheet" inert aria-hidden="true" data-slug={p.slug} aria-labelledby={`ficha-${p.slug}`} style={`--accent:${c.accent}; --tint:${c.tint};`}>
+        <div class="sheet-scroll" data-src={pagePath(lang, "projects", p.slug)}>
           <article class="sheet-panel">
             <div class="sheet-bar">
               <button type="button" class="sheet-close"><span aria-hidden="true">←</span> {experience.close[lang]}</button>
               {chapters.length > 0 && (
-                <nav class="sheet-index" aria-label={experience.indexLabel[lang]}>
+                <div class="sheet-index" role="group" aria-label={experience.indexLabel[lang]}>
                   {chapters.map((title, i) => (
-                    <button type="button" data-chapter={i}>
-                      <span class="sheet-index-n">{String(i + 1).padStart(2, "0")}</span>
+                    <button type="button" data-chapter={i} aria-label={title}>
+                      <span class="sheet-index-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                       <span class="sheet-index-t">{title}</span>
                     </button>
                   ))}
-                </nav>
+                </div>
               )}
               <a class="sheet-page" href={pagePath(lang, "projects", p.slug)}>{experience.openPage[lang]}</a>
             </div>
-            <header class="sheet-head">
+            <div class="sheet-head">
               <div class="sheet-intro">
                 <p class="sheet-num" aria-hidden="true">{String(n + 1).padStart(2, "0")}<span> / {String(heroCards.length).padStart(2, "0")}</span></p>
                 <h2 id={`ficha-${p.slug}`}>{p.title}</h2>
@@ -47,8 +48,9 @@ const { lang } = Astro.props;
                 {p.coverNote && <figcaption>{p.coverNote[lang]}</figcaption>}
               </figure>
               {p.note && <p class="sheet-note" role="note">{p.note[lang]}</p>}
-            </header>
-            <VisualBlocks blocks={blocks} lang={lang} accent={c.accent} />
+            </div>
+            <div class="sheet-body"></div>
+            {false && <VisualBlocks blocks={[]} lang={lang} />}
           </article>
         </div>
       </dialog>
@@ -57,6 +59,8 @@ const { lang } = Astro.props;
 </div>
 
 <script>
+  import "../scripts/youtube";
+
   // La barra de accesos rápidos queda fuera de la ficha y sigue disponible, así que el
   // diálogo no es modal: se vuelve inerte solo el contenido que está detrás.
   const sheets = [...document.querySelectorAll<HTMLDialogElement>(".sheet")];
@@ -65,8 +69,26 @@ const { lang } = Astro.props;
   let current: HTMLDialogElement | null = null;
   let opener: HTMLElement | null = null;
 
-  // Para quitar los videos al cerrar y dejar el botón de reproducir como estaba.
-  const videos = [...document.querySelectorAll<HTMLElement>(".sheet .yt-frame")].map((box) => ({ box, button: box.firstElementChild! }));
+  // El contenido de cada ficha se pide una vez a la página del proyecto y se inserta al abrirla.
+  const cache = new Map<string, Promise<string>>();
+  function load(sheet: HTMLDialogElement) {
+    const scroller = sheet.querySelector<HTMLElement>(".sheet-scroll")!;
+    const src = scroller.dataset.src!;
+    if (!cache.has(src)) {
+      cache.set(src, fetch(src).then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        const root = new DOMParser().parseFromString(await r.text(), "text/html").querySelector<HTMLElement>(".vb-root");
+        if (!root) throw new Error("sin contenido");
+        root.style.setProperty("--accent", sheet.style.getPropertyValue("--accent"));
+        return root.outerHTML;
+      }));
+    }
+    cache.get(src)!.then(
+      (html) => { if (current === sheet) sheet.querySelector(".sheet-body")!.innerHTML = html; },
+      // Si no se puede traer, se abre la página del proyecto.
+      () => { cache.delete(src); if (current === sheet) location.replace(src); }
+    );
+  }
 
   const find = (slug: string) => sheets.find((s) => s.dataset.slug === slug);
 
@@ -85,7 +107,10 @@ const { lang } = Astro.props;
     opener = from;
     document.documentElement.classList.add("sheet-open");
     behind.forEach((el) => (el.inert = true));
+    sheet.inert = false;
+    sheet.removeAttribute("aria-hidden");
     sheet.show();
+    load(sheet);
     sheet.querySelector<HTMLElement>(".sheet-scroll")!.scrollTop = 0;
     sheet.querySelector<HTMLElement>(".sheet-close")!.focus({ preventScroll: true });
     if (reduced.matches) return;
@@ -114,8 +139,10 @@ const { lang } = Astro.props;
       out.forEach((animation) => animation.cancel());
     } else sheet.close();
     delete sheet.dataset.closing;
-    videos.filter((v) => sheet.contains(v.box)).forEach((v) => v.box.replaceChildren(v.button));
-    sheet.querySelectorAll("video").forEach((v) => v.pause());
+    // Fuera del DOM al cerrar (también detiene los videos).
+    sheet.querySelector(".sheet-body")!.replaceChildren();
+    sheet.inert = true;
+    sheet.setAttribute("aria-hidden", "true");
     document.documentElement.classList.remove("sheet-open");
     behind.forEach((el) => (el.inert = false));
     current = null;
@@ -136,17 +163,17 @@ const { lang } = Astro.props;
     const bar = sheet.querySelector<HTMLElement>(".sheet-bar")!;
     const index = sheet.querySelector<HTMLElement>(".sheet-index");
     const buttons = [...sheet.querySelectorAll<HTMLButtonElement>(".sheet-index button")];
-    const titles = [...sheet.querySelectorAll<HTMLElement>(".vb-chapter")];
+    const titles = () => [...sheet.querySelectorAll<HTMLElement>(".vb-chapter")];
     const offset = (el: HTMLElement) => el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - bar.offsetHeight;
     buttons.forEach((button, i) =>
-      button.addEventListener("click", () => scroller.scrollBy({ top: offset(titles[i]), behavior: reduced.matches ? "auto" : "smooth" }))
+      button.addEventListener("click", () => titles()[i] && scroller.scrollBy({ top: offset(titles()[i]), behavior: reduced.matches ? "auto" : "smooth" }))
     );
     let last = -1;
     scroller.addEventListener(
       "scroll",
       () => {
         let now = -1;
-        titles.forEach((title, i) => { if (offset(title) < scroller.clientHeight * 0.3) now = i; });
+        titles().forEach((title, i) => { if (offset(title) < scroller.clientHeight * 0.3) now = i; });
         if (now === last) return;
         last = now;
         buttons.forEach((b, i) => (i === now ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
@@ -167,13 +194,25 @@ const { lang } = Astro.props;
     open(sheet, link);
   });
   sheets.forEach((s) => s.querySelector(".sheet-close")!.addEventListener("click", requestClose));
+  // Los enlaces de la barra son anclas: con una ficha abierta, se cierra antes de saltar.
+  document.querySelectorAll<HTMLAnchorElement>('.quick a[href^="#"]').forEach((link) =>
+    link.addEventListener("click", () => {
+      if (!current) return;
+      current.close();
+      document.documentElement.classList.remove("sheet-open");
+      behind.forEach((el) => (el.inert = false));
+      opener = null;
+      close();
+    })
+  );
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && current) requestClose();
   });
   /** Abre o cierra según la dirección: "atrás", "adelante" y enlaces directos (#ficha-<proyecto>). */
-  function sync() {
+  async function sync() {
     const slug = location.hash.startsWith("#ficha-") ? location.hash.slice("#ficha-".length) : "";
     const sheet = find(slug);
+    if (sheet && current && current !== sheet) await close();
     if (sheet) open(sheet, document.querySelector<HTMLElement>(`.deck-card[data-sheet="${slug}"]`));
     else close();
   }
@@ -256,7 +295,7 @@ const { lang } = Astro.props;
   dialog.sheet .chapter-title { flex-direction: column; align-items: flex-start; gap: 0; border: 0; padding: 0; font-size: clamp(36px, 4.6vw, 64px); line-height: 1.05; }
   dialog.sheet .chapter-n { font-style: italic; font-weight: 400; font-size: clamp(64px, 8vw, 112px); line-height: 0.9; color: var(--accent); letter-spacing: 0; margin-bottom: -0.08em; opacity: 0.9; }
   dialog.sheet .vb-label { font-size: 15px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); }
-  dialogdialog.sheet :is(.vb-text, .vb-body) { font-size: clamp(18px, 1.7vw, 22px); max-width: 34em; }
+  dialog.sheet :is(.vb-text, .vb-body) { font-size: clamp(18px, 1.7vw, 22px); max-width: 34em; }
 
   /* Ficha técnica en una sola línea, sin cajas */
   dialog.sheet .facts { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; border-block: 1px solid var(--ink); }
@@ -264,7 +303,7 @@ const { lang } = Astro.props;
   dialog.sheet .fact-v { font-family: var(--font-display); font-size: 21px; line-height: 1.3; }
 
   /* Frases grandes */
-  dialogdialog.sheet :is(.statement, .big-quote) { font-size: clamp(28px, 3.6vw, 50px); line-height: 1.2; max-width: 19em; margin: 24px auto; border: 0; padding: 0; text-align: center; text-wrap: balance; }
+  dialog.sheet :is(.statement, .big-quote) { font-size: clamp(28px, 3.6vw, 50px); line-height: 1.2; max-width: 19em; margin: 24px auto; border: 0; padding: 0; text-align: center; text-wrap: balance; }
   dialog.sheet .big-quote::before { content: "“"; display: block; font-size: 2.2em; line-height: 0.6; color: var(--accent); }
 
   /* Notas de papel, ligeramente giradas */
@@ -288,7 +327,7 @@ const { lang } = Astro.props;
   dialog.sheet .col-ul li:last-child { border: 0; }
 
   /* Reto → solución, en filas */
-  dialogdialog.sheet :is(.pairs, .pairs.even) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  dialog.sheet :is(.pairs, .pairs.even) { grid-template-columns: minmax(0, 1fr); gap: 0; }
   dialog.sheet .pairs .card { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 28px 0; }
   dialog.sheet .pair-dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: auto auto; column-gap: 48px; }
   dialog.sheet .pair-dl dt.pair-b { margin: 0 0 6px; border: 0; padding: 0; color: var(--accent); }
@@ -310,12 +349,12 @@ const { lang } = Astro.props;
   dialog.sheet .award-card { border: 0; border-radius: 4px; background: var(--surface); box-shadow: 0 24px 34px -24px rgba(31, 27, 22, 0.45), 0 0 0 1px var(--line); }
 
   /* Contraste AA: el gris apagado no alcanza en texto pequeño */
-  dialogdialog.sheet :is(.card-n, .fact-l, .pair-dl dt:first-child, .gallery-grid figcaption) { color: var(--ink-soft); }
+  dialog.sheet :is(.card-n, .fact-l, .pair-dl dt:first-child, .gallery-grid figcaption) { color: var(--ink-soft); }
 
   /* Al entrar en pantalla, las copias se asientan (solo con movimiento permitido) */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      dialogdialog.sheet :is(.gallery-grid figure, .cards .card, .col, .award-card) { animation: sheet-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+      dialog.sheet :is(.gallery-grid figure, .cards .card, .col, .award-card) { animation: sheet-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
     }
   }
   @keyframes sheet-settle { from { transform: translateY(48px) rotate(3deg) scale(0.96); } }
@@ -329,7 +368,7 @@ const { lang } = Astro.props;
     .sheet-bar { grid-template-columns: auto 1fr auto; gap: 8px; }
     .sheet-page { justify-self: end; }
     .sheet-index { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
-    dialogdialog.sheet :is(.gallery-grid figure, .gallery-grid figure:nth-child(5n + 3)) { grid-column: 1 / -1; width: auto; translate: none; }
+    dialog.sheet :is(.gallery-grid figure, .gallery-grid figure:nth-child(5n + 3)) { grid-column: 1 / -1; width: auto; translate: none; }
     dialog.sheet .cards .card:nth-child(even) { translate: none; }
     dialog.sheet .col:nth-child(2) { margin-top: 0; }
   }
