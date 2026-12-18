@@ -55,9 +55,9 @@ const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
       </div>
     )}
 
-    <VisualBlocks blocks={blocks} lang={lang} accent={accent} atmo={!!atmo} />
+    <VisualBlocks blocks={blocks} lang={lang} accent={accent} atmo={!!atmo} light={p.tier !== 1} />
 
-    <section class="wrap reveal next-project">
+    <section class="wrap next-project">
       <div class="pn">
         <a class="pn-item pn-prev" href={pagePath(lang, "projects", prev.slug)} rel="prev">
           <span class="pn-arrow" aria-hidden="true">←</span>

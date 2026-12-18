@@ -126,6 +126,18 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 - **Fase 2 (aprobada):** atmósfera propia en la franja de la portada de las páginas de los cinco casos principales y en la cabecera de sus fichas del inicio (`src/components/Atmosphere.astro`, `src/scripts/atmosphere.ts`; mapa en `atmosphereOf()` de `src/data/experience.ts`). Dissonance: estrellas en canvas con parpadeo lento sobre fondo oscuro. MUSE: degradado cálido con tres luces que derivan. Orquesta Corporal: haces de escenario que se mecen. Pasos de Tradición: tono cálido con textura de papel estática muy leve. Cosmos: fondo profundo con órbitas y puntos que giran despacio. Todo sale de `--accent`, `--ink` y `--paper` (sin colores nuevos). Se pausa fuera de pantalla (IntersectionObserver) y con movimiento reducido queda quieto. Las páginas de estos cinco usan el acento de `experience.ts` (no `color` de `projects.ts`) en números de capítulo, líneas, chips, notas y citas; el texto de acento se mezcla con tinta para cumplir AA. La fase 3 extiende esto a los otros cuatro.
 - **Fase 3 (aprobada):** versiones sobrias, sin canvas y con el `color` de cada proyecto: Jardín de Bruma (bancos de niebla), Contemplar lo infinito (anillos concéntricos que respiran), Cauce (líneas de corriente) y Encantar (destellos). QA: ES/EN a 390, 768 y 1440 sin desbordes ni errores, teclado (en portadas oscuras el anillo de foco es color papel), movimiento reducido sin animaciones y Lighthouse de accesibilidad 100. Los subtítulos `.section-label` y `.eyebrow` pasan de `--ink-muted` a `--ink-soft` (no cumplían AA).
 
+## Fichas: sistema de componentes (rama `fichas-interactividad`, sin publicar)
+
+- Pedido de Valentina (17-dic-2026), por fases: 1 sistema de componentes (aprobada) · 2 interactividad en fichas · 3 resto del portafolio · 4 QA. No hacer merge ni deploy sin su aprobación. No cambiar textos ni atribuciones.
+- Estilos de los bloques en `src/styles/blocks.css` (no en el componente): lo importan `VisualBlocks.astro` y `ProjectSheets.astro`. Antes las fichas del inicio cargaban sin esos estilos (fallo publicado desde la auditoría).
+- Columnas según cantidad (`.row[data-n]`, con consultas de contenedor): sin huérfanos; la última fila queda centrada.
+- Variantes en `projects.ts`: `steps` `variant: "pipeline"` (Entrada → Procesamiento → Salida); `cards` `variant: "tagged"` (la primera frase es el tipo y va como chip); `chips` `variant: "numbered"` (decisiones). `steps` y `flow` son secuencias con conector y paso activo; `pairs` es antes → después con filas alineadas (subgrid).
+- `src/scripts/blocks.ts`: paso activo, conteo de cifras, aparición de imágenes y visor (diálogo modal con flechas y Esc).
+- Fichas cortas (`tier` 2 y 3): `light`, galería más ancha y etiquetas con el acento. Galería de Orquesta en grupos: Inicio, Tutorial de gestos, Dirección, Final y Diagramas de diseño (este último nombre, por confirmar).
+- Bajo 900 px la barra es una sola fila con botón "Menú"; sin JavaScript quedan las dos filas.
+- Encantar, "Herramientas": "(con apoyo de IA)" tras JavaScript y Vite.
+- Pendiente fase 3: aprendizajes de las 4 fichas cortas (no inventarlos).
+
 ## Estado actual
 
 - 31 páginas generadas (es/en); build sin errores, sin enlaces ni imágenes rotas y con la misma estructura en ambos idiomas.

@@ -51,13 +51,13 @@ export type Block =
   | { type: "facts"; label?: L; items: { label: L; value: L }[] }
   | { type: "statement"; label?: L; body: L }
   | { type: "quote"; label?: L; body: L }
-  | { type: "steps"; label?: L; body?: L; items: { title: L; body: L }[] }
-  | { type: "cards"; label?: L; body?: L; items: { title: L; body: L }[] }
+  | { type: "steps"; variant?: "pipeline"; label?: L; body?: L; items: { title: L; body: L }[] }
+  | { type: "cards"; variant?: "tagged"; label?: L; body?: L; items: { title: L; body: L }[] }
   | { type: "columns"; label?: L; body?: L; items: { title: L; bullets: L[] }[] }
   /** Parejas "hallazgo → cambio", "reto → solución" o "prueba → resultado". */
   | { type: "pairs"; label?: L; a: L; b: L; items: { title?: L; a: L; b: L }[] }
   | { type: "flow"; label?: L; body?: L; steps: L[] }
-  | { type: "chips"; label?: L; body?: L; items: L[] }
+  | { type: "chips"; variant?: "numbered"; label?: L; body?: L; items: L[] }
   | { type: "metrics"; label?: L; items: { value: L; label: L }[] }
   | { type: "gallery"; label?: L; items: GalleryItem[] }
   | { type: "videos"; label?: L; items: Video[] }
@@ -292,6 +292,7 @@ export const projects: Project[] = [
       },
       {
         type: "chips",
+        variant: "numbered",
         label: t("De ahí salieron seis decisiones de diseño", "They led to six design decisions"),
         items: [
           t("Priorizar el diseño sonoro", "Put sound design first"),
@@ -328,6 +329,7 @@ export const projects: Project[] = [
       },
       {
         type: "cards",
+        variant: "tagged",
         label: t("Cinco puzzles que diseñamos", "Five puzzles we designed"),
         body: t(
           "El diseño planteó cinco puzzles con la información repartida entre los dos roles. La versión final quedó con dos puzzles probados y una cinemática final. [PENDIENTE: cuáles dos quedaron]",
@@ -772,20 +774,44 @@ export const projects: Project[] = [
       CH.evidencias,
       {
         type: "gallery",
-        label: t("Capturas", "Screens"),
+        label: t("Inicio", "Start"),
         items: [
           { src: "images/projects/orquesta/portada.jpg", alt: { es: "Pantalla de inicio: «Dirige el Himno a la alegría con tu cuerpo»", en: "Start screen: “Conduct Ode to Joy with your body”" } },
           { src: "images/projects/orquesta/introduccion.jpg", alt: { es: "Historia de apertura: «Esta noche, el director eres tú»", en: "Opening story: “Tonight, you are the conductor”" } },
           { src: "images/projects/orquesta/calibracion.jpg", alt: { es: "Calibración: verificación de cámara, hombros y posición frente a la pantalla", en: "Calibration: camera, shoulders and position checks" } },
+        ],
+      },
+      {
+        type: "gallery",
+        label: t("Tutorial de gestos", "Gesture tutorial"),
+        items: [
           { src: "images/projects/orquesta/tutorial-pulso.jpg", alt: { es: "Tutorial del gesto 1: el pulso con la mano derecha", en: "Tutorial, gesture 1: the pulse with the right hand" } },
           { src: "images/projects/orquesta/tutorial-entradas.jpg", alt: { es: "Tutorial del gesto 2: las entradas de cada sección con la mano izquierda", en: "Tutorial, gesture 2: cueing each section with the left hand" } },
           { src: "images/projects/orquesta/tutorial-dinamica.jpg", alt: { es: "Tutorial del gesto 3: la dinámica, controlada con todo el cuerpo", en: "Tutorial, gesture 3: dynamics controlled with the whole body" } },
           { src: "images/projects/orquesta/tutorial-corte.jpg", alt: { es: "Tutorial del gesto 4: el corte cruzando los brazos", en: "Tutorial, gesture 4: the cut-off with crossed arms" } },
+        ],
+      },
+      {
+        type: "gallery",
+        label: t("Dirección", "Conducting"),
+        items: [
           { src: "images/projects/orquesta/direccion-cuerdas.jpg", alt: { es: "Dirección: entrada de las cuerdas agudas", en: "Conducting: cueing the high strings" } },
           { src: "images/projects/orquesta/direccion-maderas.jpg", alt: { es: "Dirección: entrada de las maderas", en: "Conducting: cueing the woodwinds" } },
           { src: "images/projects/orquesta/direccion-chelos.jpg", alt: { es: "Dirección: entrada de los chelos", en: "Conducting: cueing the cellos" } },
+        ],
+      },
+      {
+        type: "gallery",
+        label: t("Final", "Finale"),
+        items: [
           { src: "images/projects/orquesta/gran-final.jpg", alt: { es: "Gran final con la orquesta completa", en: "Grand finale with the full orchestra" } },
           { src: "images/projects/orquesta/fin.jpg", alt: { es: "Cierre: «Fin de la obra»", en: "Ending: “End of the piece”" } },
+        ],
+      },
+      {
+        type: "gallery",
+        label: t("Diagramas de diseño", "Design diagrams"),
+        items: [
           { src: "images/projects/orquesta/c-cuatro-gestos.png", alt: { es: "Los cuatro gestos: pulso, entradas, dinámica y corte", en: "The four gestures: pulse, cues, dynamics and cut-off" } },
           { src: "images/projects/orquesta/b-orquesta-real.png", alt: { es: "De la orquesta real a la distribución en pantalla", en: "From the real orchestra to the on-screen layout" } },
           { src: "images/projects/orquesta/j-arquitectura.png", alt: { es: "Arquitectura del sistema", en: "System architecture" } },
@@ -933,6 +959,7 @@ export const projects: Project[] = [
       CH.diseno,
       {
         type: "steps",
+        variant: "pipeline",
         label: t("Cómo funciona la realidad aumentada", "How the augmented reality works"),
         items: [
           { title: t("Entrada", "Input"), body: t("Marcadores de realidad aumentada e interacción a través de la aplicación en Unity.", "Augmented reality markers and interaction through the Unity app.") },
@@ -1094,6 +1121,7 @@ export const projects: Project[] = [
       CH.diseno,
       {
         type: "steps",
+        variant: "pipeline",
         label: t("Cómo funciona", "How it works"),
         items: [
           { title: t("Entrada", "Input"), body: t("Teléfonos del público (colores por web), iPad del performer (Open Stage Control) y el pulso del bombo de Strudel.", "Audience phones (colors via web), the performer's iPad (Open Stage Control) and Strudel's kick-drum pulse.") },
@@ -1376,7 +1404,7 @@ export const projects: Project[] = [
           { label: L_.materia, value: t("Simulación", "Simulation") },
           { label: L_.anio, value: t("2026 (octubre)", "2026 (October)") },
           { label: L_.contexto, value: t("Proyecto académico individual", "Individual academic project") },
-          { label: L_.tools, value: t("JavaScript · Vite · Audio web", "JavaScript · Vite · Web Audio") },
+          { label: L_.tools, value: t("JavaScript · Vite (con apoyo de IA) · Audio web", "JavaScript · Vite (with AI support) · Web Audio") },
         ],
       },
       {

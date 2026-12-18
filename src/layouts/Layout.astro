@@ -91,6 +91,7 @@ const fonts = "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@
       .skip:focus { left: 8px; }
       .has-quick { --quick-h: 64px; padding-top: var(--quick-h); }
       @media (max-width: 899px) { .has-quick { --quick-h: 104px; } }
+      @media (scripting: enabled) and (max-width: 899px) { .has-quick { --quick-h: 64px; } }
       .has-quick .footer-name, .has-quick .footer-loc { color: var(--ink-soft); }
       html:has(.has-quick) { scroll-padding-top: 100px; }
     </style>

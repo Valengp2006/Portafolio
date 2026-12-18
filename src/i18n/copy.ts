@@ -17,6 +17,7 @@ export const meta = {
 export const ui = {
   shareAlt: { es: "Portafolio de Valentina Garzón: diseño de experiencias interactivas e inmersivas", en: "Valentina Garzón's portfolio: interactive and immersive experience design" },
   nav: {
+    menu: { es: "Menú", en: "Menu" },
     about: { es: "Sobre mí", en: "About" },
     projects: { es: "Proyectos", en: "Projects" },
     services: { es: "Servicios", en: "Services" },
@@ -41,6 +42,11 @@ export const ui = {
     myRole: { es: "Mi rol", en: "My role" },
   },
   project: {
+    viewImage: { es: "Ampliar imagen", en: "Enlarge image" },
+    viewer: { es: "Visor de imágenes", en: "Image viewer" },
+    closeViewer: { es: "Cerrar visor", en: "Close viewer" },
+    prevImage: { es: "Imagen anterior", en: "Previous image" },
+    nextImage: { es: "Imagen siguiente", en: "Next image" },
     playVideo: { es: "Reproducir video", en: "Play video" },
     next: { es: "Siguiente proyecto", en: "Next project" },
     prev: { es: "Proyecto anterior", en: "Previous project" },
