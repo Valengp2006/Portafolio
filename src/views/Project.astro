@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import VisualBlocks from "../components/VisualBlocks.astro";
+import ReadingNav from "../components/ReadingNav.astro";
 import Atmosphere from "../components/Atmosphere.astro";
 import { atmosphereOf } from "../data/experience";
 import { asset, pagePath, other, type Lang } from "../i18n";
@@ -15,8 +16,17 @@ const prev = prevOf(p.slug);
 const t = ui.project;
 const atmo = atmosphereOf(p.slug);
 const accent = atmo?.accent ?? p.color;
+const brief = {
+  summary: p.summary[lang],
+  role: p.roleLine[lang],
+  meta: `${p.year} · ${ui.card.academic[lang]} · ${ui.card[p.mode][lang]}`,
+  badge: p.badge?.[lang],
+};
 // Las marcas [PENDIENTE] solo se ven en desarrollo.
 const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
+// Índice lateral: los capítulos o, en las fichas cortas, los bloques con etiqueta (mismo orden que en VisualBlocks).
+const chapterTitles = blocks.flatMap((b) => (b.type === "chapter" ? [b.title[lang]] : []));
+const index = chapterTitles.length ? chapterTitles : blocks.flatMap((b) => ("label" in b && b.label ? [b.label[lang]] : []));
 ---
 
 <Layout
@@ -55,7 +65,8 @@ const blocks = import.meta.env.DEV ? p.blocks : publicBlocks(p.blocks);
       </div>
     )}
 
-    <VisualBlocks blocks={blocks} lang={lang} accent={accent} atmo={!!atmo} light={p.tier !== 1} />
+    <VisualBlocks blocks={blocks} lang={lang} accent={accent} atmo={!!atmo} light={p.tier !== 1} brief={brief} />
+    <ReadingNav items={index} label={ui.project.index[lang]} />
 
     <section class="wrap next-project">
       <div class="pn">

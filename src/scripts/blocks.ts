@@ -100,3 +100,71 @@ document.addEventListener("click", (e) => {
   document.documentElement.classList.add("lb-on");
   show(list.indexOf(link));
 });
+
+/* Easter eggs: se descubren con el gesto que describen o con el botón (teclado y toque). */
+function reveal(egg: HTMLElement, on = true) {
+  if (egg.classList.contains("found") === on) return;
+  const button = egg.querySelector<HTMLButtonElement>(".egg-toggle")!;
+  egg.classList.toggle("found", on);
+  button.setAttribute("aria-pressed", String(on));
+  button.textContent = on ? button.dataset.on! : button.dataset.off!;
+  button.setAttribute("aria-label", `${button.textContent}: ${button.dataset.title}`);
+  if (on && egg.dataset.action === "open" && !reduced.matches) {
+    egg.classList.add("glitch");
+    egg.addEventListener("animationend", () => egg.classList.remove("glitch"), { once: true });
+  }
+}
+
+function arm(egg: HTMLElement) {
+  if (egg.classList.contains("ready")) return;
+  egg.classList.add("ready");
+  const action = egg.dataset.action;
+  egg.querySelector(".egg-toggle")!.addEventListener("click", () => reveal(egg, !egg.classList.contains("found")));
+  if (action === "hold" || action === "flicker") {
+    let timer = 0;
+    const stop = () => { clearTimeout(timer); egg.classList.remove("holding"); };
+    egg.addEventListener("pointerdown", (e) => {
+      if ((e.target as Element).closest("button") || egg.classList.contains("found")) return;
+      egg.classList.add("holding");
+      timer = window.setTimeout(() => { stop(); reveal(egg); }, 700);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((t) => egg.addEventListener(t, stop));
+  }
+  if (action === "select") {
+    document.addEventListener("selectionchange", () => {
+      const s = getSelection();
+      if (s && !s.isCollapsed && egg.isConnected && s.containsNode(egg.querySelector(".secret")!, true)) reveal(egg);
+    });
+  }
+  if (action === "open") egg.addEventListener("click", (e) => { if (!(e.target as Element).closest("button")) reveal(egg); });
+  if (action === "trail") {
+    const spot = document.createElement("span");
+    spot.className = "spot";
+    spot.setAttribute("aria-hidden", "true");
+    egg.append(spot);
+    egg.addEventListener("pointermove", (e) => {
+      const r = egg.getBoundingClientRect();
+      if (!reduced.matches) spot.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
+      reveal(egg);
+    });
+  }
+}
+
+/* Agentes de Cosmos: al elegir uno se resalta junto con su conexión. */
+document.addEventListener("click", (e) => {
+  const card = (e.target as Element).closest?.<HTMLElement>(".agent");
+  if (!card) return;
+  const group = card.parentElement!;
+  const on = !card.classList.contains("on");
+  group.querySelectorAll<HTMLElement>(".agent").forEach((c) => {
+    const active = on && c === card;
+    // El sistema visual está conectado con todos: al elegirlo se encienden las tres líneas.
+    c.classList.toggle("on", active || (on && card.classList.contains("hub")));
+    c.querySelector("button")!.setAttribute("aria-pressed", String(active));
+  });
+  group.classList.toggle("has-on", on);
+});
+
+const armAll = (root: ParentNode) => root.querySelectorAll<HTMLElement>(".egg").forEach(arm);
+armAll(document);
+document.addEventListener("vb:ready", (e) => armAll((e as CustomEvent<HTMLElement>).detail));

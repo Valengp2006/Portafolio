@@ -44,6 +44,9 @@ export interface Link {
   label: L;
   url: string;
 }
+/** Gesto de una tarjeta: cómo se descubre un easter egg o qué dibujo anima un gesto. */
+export type CardAction = "hold" | "select" | "open" | "flicker" | "trail" | "pulse" | "cue" | "dynamic" | "cut";
+
 export type Block =
   /** Encabezado numerado de sección (la numeración es automática). */
   | { type: "chapter"; title: L }
@@ -52,7 +55,7 @@ export type Block =
   | { type: "statement"; label?: L; body: L }
   | { type: "quote"; label?: L; body: L }
   | { type: "steps"; variant?: "pipeline"; label?: L; body?: L; items: { title: L; body: L }[] }
-  | { type: "cards"; variant?: "tagged"; label?: L; body?: L; items: { title: L; body: L }[] }
+  | { type: "cards"; variant?: "tagged" | "eggs" | "agents" | "gestures"; label?: L; body?: L; items: { title: L; body: L; action?: CardAction }[] }
   | { type: "columns"; label?: L; body?: L; items: { title: L; bullets: L[] }[] }
   /** Parejas "hallazgo → cambio", "reto → solución" o "prueba → resultado". */
   | { type: "pairs"; label?: L; a: L; b: L; items: { title?: L; a: L; b: L }[] }
@@ -345,17 +348,18 @@ export const projects: Project[] = [
       },
       {
         type: "cards",
+        variant: "eggs",
         label: t("La web ficticia de la misión: cinco easter eggs", "The mission's fictional website: five easter eggs"),
         body: t(
           "ATLAS-NET es la convocatoria de la misión dentro de la historia. Escondimos cinco secretos que premian la curiosidad; el recorrido se puede completar sin encontrarlos todos.",
           "ATLAS-NET is the mission's call for applicants inside the story. We hid five secrets that reward curiosity; the route can be completed without finding them all.",
         ),
         items: [
-          { title: t("Memorando oculto", "Hidden memo"), body: t("Mantener presionado un bloque de la cronología lo revela.", "Pressing and holding a block in the timeline reveals it.") },
-          { title: t("Celdas tachadas", "Redacted cells"), body: t("Seleccionar el texto censurado permite leerlo.", "Selecting the censored text makes it readable.") },
-          { title: t("Acceso denegado", "Access denied"), body: t("Abrir un archivo restringido produce un fallo y registra el intento.", "Opening a restricted file triggers a glitch and logs the attempt.") },
-          { title: t("Censura activa", "Live censorship"), body: t("Los datos censurados parpadean y se revelan al mantenerlos presionados.", "Censored data flickers and is revealed by pressing and holding.") },
-          { title: t("Mapa del sitio", "Site map"), body: t("En el pie de página, unos puntos de luz siguen al cursor.", "In the footer, points of light follow the cursor.") },
+          { action: "hold", title: t("Memorando oculto", "Hidden memo"), body: t("Mantener presionado un bloque de la cronología lo revela.", "Pressing and holding a block in the timeline reveals it.") },
+          { action: "select", title: t("Celdas tachadas", "Redacted cells"), body: t("Seleccionar el texto censurado permite leerlo.", "Selecting the censored text makes it readable.") },
+          { action: "open", title: t("Acceso denegado", "Access denied"), body: t("Abrir un archivo restringido produce un fallo y registra el intento.", "Opening a restricted file triggers a glitch and logs the attempt.") },
+          { action: "flicker", title: t("Censura activa", "Live censorship"), body: t("Los datos censurados parpadean y se revelan al mantenerlos presionados.", "Censored data flickers and is revealed by pressing and holding.") },
+          { action: "trail", title: t("Mapa del sitio", "Site map"), body: t("En el pie de página, unos puntos de luz siguen al cursor.", "In the footer, points of light follow the cursor.") },
         ],
       },
       {
@@ -737,12 +741,13 @@ export const projects: Project[] = [
       CH.diseno,
       {
         type: "cards",
+        variant: "gestures",
         label: t("Los cuatro gestos", "The four gestures"),
         items: [
-          { title: t("Pulso", "Pulse"), body: t("Un golpe suave con la mano derecha marca el tempo.", "A gentle stroke with the right hand sets the tempo.") },
-          { title: t("Entradas", "Cues"), body: t("Señalar con la mano izquierda hace entrar una sección.", "Pointing with the left hand brings a section in.") },
-          { title: t("Dinámica", "Dynamics"), body: t("Agacharse o estirarse baja o sube el volumen.", "Crouching or stretching lowers or raises the volume.") },
-          { title: t("Corte", "Cut-off"), body: t("Cruzar los brazos en X cierra la obra.", "Crossing the arms in an X ends the piece.") },
+          { action: "pulse", title: t("Pulso", "Pulse"), body: t("Un golpe suave con la mano derecha marca el tempo.", "A gentle stroke with the right hand sets the tempo.") },
+          { action: "cue", title: t("Entradas", "Cues"), body: t("Señalar con la mano izquierda hace entrar una sección.", "Pointing with the left hand brings a section in.") },
+          { action: "dynamic", title: t("Dinámica", "Dynamics"), body: t("Agacharse o estirarse baja o sube el volumen.", "Crouching or stretching lowers or raises the volume.") },
+          { action: "cut", title: t("Corte", "Cut-off"), body: t("Cruzar los brazos en X cierra la obra.", "Crossing the arms in an X ends the piece.") },
         ],
       },
       {
@@ -1109,6 +1114,7 @@ export const projects: Project[] = [
       },
       {
         type: "cards",
+        variant: "agents",
         label: t("Concepto: cada agente influye en una dimensión", "Concept: each agent shapes one dimension"),
         items: [
           { title: t("Audio", "Audio"), body: t("Define el tiempo: el bombo sincroniza el parpadeo de la Luna.", "Sets time: the kick drum drives the Moon's flicker.") },

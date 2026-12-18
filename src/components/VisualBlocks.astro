@@ -3,6 +3,7 @@ import "../styles/blocks.css";
 import type { Block } from "../data/projects";
 import { asset, type Lang } from "../i18n";
 import { ui } from "../i18n/copy";
+import Gesture from "./Gesture.astro";
 
 interface Props {
   blocks: Block[];
@@ -12,8 +13,10 @@ interface Props {
   atmo?: boolean;
   /** Ficha ligera (proyectos cortos): la galería es la protagonista. */
   light?: boolean;
+  /** Datos ya publicados del proyecto para el "Resumen en 30 segundos". */
+  brief?: { summary: string; role: string; meta: string; badge?: string };
 }
-const { blocks, lang, accent = "#57504A", atmo = false, light = false } = Astro.props;
+const { blocks, lang, accent = "#57504A", atmo = false, light = false, brief } = Astro.props;
 const tr = (x: Record<Lang, string>) => x[lang];
 const pad = (n: number) => String(n).padStart(2, "0");
 // Los casos principales se dividen en secciones numeradas; dentro de ellas las etiquetas bajan a h3.
@@ -21,16 +24,32 @@ const chapters = blocks.filter((b) => b.type === "chapter");
 const Label = chapters.length > 0 ? "h3" : "h2";
 // Nivel de los títulos dentro de un bloque: uno por debajo de su etiqueta, o el de la etiqueta si no tiene.
 const titleTag = (b: { label?: unknown }) => (b.label ? (chapters.length > 0 ? "h4" : "h3") : Label);
+// Secciones del índice: los capítulos o, en las fichas cortas, los bloques con etiqueta.
+const sections = blocks.filter((b) => (chapters.length ? b.type === "chapter" : "label" in b && !!b.label));
+const anchor = (b: (typeof blocks)[number]) => (sections.includes(b) ? `s-${sections.indexOf(b) + 1}` : undefined);
 /** En los puzzles, la primera frase del texto es su tipo: va como chip y el resto como cuerpo. */
 const split = (x: string) => { const m = x.match(/^([^.]+)\.\s+(.*)$/s); return m ? [m[1], m[2]] : ["", x]; };
 ---
 <div class:list={["vb-root", light && "light"]} style={`--accent:${accent}`} data-atmo={atmo ? "" : undefined}>
+{brief && (
+  <div class="brief-wrap wrap">
+    <details class="brief">
+      <summary>{ui.project.brief[lang]}</summary>
+      <div class="brief-body">
+        <p>{brief.summary}</p>
+        <p><strong>{ui.card.myRole[lang]}:</strong> {brief.role}</p>
+        <p class="brief-meta">{brief.meta}</p>
+        {brief.badge && <p class="brief-meta">{brief.badge}</p>}
+      </div>
+    </details>
+  </div>
+)}
 {blocks.map((b) => { const Title = titleTag(b); return b.type === "chapter" ? (
-  <div class="vb-chapter wrap">
+  <div class="vb-chapter wrap" id={anchor(b)}>
     <h2 class="chapter-title"><span class="chapter-n" aria-hidden="true">{pad(chapters.indexOf(b) + 1)}</span>{tr(b.title)}</h2>
   </div>
 ) : (
-  <section class="vb wrap">
+  <section class="vb wrap" id={anchor(b)}>
     {b.label && <Label class="section-label vb-label">{tr(b.label)}</Label>}
     {"body" in b && b.body && b.type !== "statement" && b.type !== "quote" && b.type !== "text" && <p class="vb-body">{tr(b.body)}</p>}
 
@@ -49,12 +68,39 @@ const split = (x: string) => { const m = x.match(/^([^.]+)\.\s+(.*)$/s); return 
 
     {b.type === "statement" && <p class="statement">{tr(b.body)}</p>}
 
-    {b.type === "cards" && (
+    {b.type === "cards" && b.variant === "eggs" && (
+      <div class="row cards eggs" data-n={b.items.length}>
+        {b.items.map((c, i) => (
+          <div class="card egg" data-action={c.action}>
+            <span class="card-n" aria-hidden="true">{pad(i + 1)}</span>
+            <Title class="card-t">{tr(c.title)}</Title>
+            <p class="card-b"><span class="secret">{tr(c.body)}</span></p>
+            <button type="button" class="egg-toggle" aria-pressed="false" data-on={ui.project.hide[lang]} data-off={ui.project.reveal[lang]} aria-label={`${ui.project.reveal[lang]}: ${tr(c.title)}`} data-title={tr(c.title)}>{ui.project.reveal[lang]}</button>
+          </div>
+        ))}
+      </div>
+    )}
+
+    {b.type === "cards" && b.variant === "agents" && (
+      <div class="agents">
+        {b.items.map((c, i) => (
+          <div class:list={["card", "agent", i === b.items.length - 1 && "hub"]}>
+            <span class="card-n" aria-hidden="true">{pad(i + 1)}</span>
+            <Title class="card-t"><button type="button" aria-pressed="false">{tr(c.title)}</button></Title>
+            <p class="card-b">{tr(c.body)}</p>
+            <span class="bus" aria-hidden="true"></span>
+          </div>
+        ))}
+      </div>
+    )}
+
+    {b.type === "cards" && b.variant !== "eggs" && b.variant !== "agents" && (
       <div class="row cards" data-n={b.items.length}>
         {b.items.map((c, i) => {
           const [kind, rest] = b.variant === "tagged" ? split(tr(c.body)) : ["", tr(c.body)];
           return (
-            <div class="card">
+            <div class="card" tabindex={b.variant === "gestures" ? "0" : undefined}>
+              {b.variant === "gestures" && <Gesture kind={c.action!} />}
               <span class="card-n" aria-hidden="true">{pad(i + 1)}</span>
               <Title class="card-t">{tr(c.title)}</Title>
               {kind && <p class="card-tag">{kind}</p>}

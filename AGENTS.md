@@ -129,7 +129,7 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 
 ## Fichas: sistema de componentes (rama `fichas-interactividad`, sin publicar)
 
-- Pedido de Valentina (17-dic-2026), por fases: 1 sistema de componentes (aprobada) · 2 interactividad en fichas · 3 resto del portafolio · 4 QA. No hacer merge ni deploy sin su aprobación. No cambiar textos ni atribuciones.
+- Pedido de Valentina (17-dic-2026), por fases: 1 sistema de componentes (aprobada) · 2 interactividad en fichas (aprobada) · 3 resto del portafolio · 4 QA. No hacer merge ni deploy sin su aprobación. No cambiar textos ni atribuciones.
 - Estilos de los bloques en `src/styles/blocks.css` (no en el componente): lo importan `VisualBlocks.astro` y `ProjectSheets.astro`. Antes las fichas del inicio cargaban sin esos estilos (fallo publicado desde la auditoría).
 - Columnas según cantidad (`.row[data-n]`, con consultas de contenedor): sin huérfanos; la última fila queda centrada.
 - Variantes en `projects.ts`: `steps` `variant: "pipeline"` (Entrada → Procesamiento → Salida); `cards` `variant: "tagged"` (la primera frase es el tipo y va como chip); `chips` `variant: "numbered"` (decisiones). `steps` y `flow` son secuencias con conector y paso activo; `pairs` es antes → después con filas alineadas (subgrid).
@@ -137,6 +137,7 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 - Fichas cortas (`tier` 2 y 3): `light`, galería más ancha y etiquetas con el acento. Galería de Orquesta en grupos: Inicio, Tutorial de gestos, Dirección, Final y Diagramas de diseño (este último nombre, por confirmar).
 - Bajo 900 px la barra es una sola fila con botón "Menú"; sin JavaScript quedan las dos filas.
 - Encantar, "Herramientas": "(con apoyo de IA)" tras JavaScript y Vite.
+- Fase 2: "Resumen en 30 segundos" plegable (sale de `summary`, `roleLine`, año, modo y distinción); franja de capítulos bajo el menú y barra de progreso (`ReadingNav.astro`; Valentina descartó el índice lateral porque se veía extraño); `cards` `variant: "eggs"` (easter eggs con su gesto y botón Revelar/Ocultar), `"agents"` (diagrama de Cosmos) y `"gestures"` (dibujos de `Gesture.astro`, provisionales: confirmar si hay material gráfico propio). Los `@keyframes` van fuera del bloque anidado de `blocks.css`.
 - Pendiente fase 3: aprendizajes de las 4 fichas cortas (no inventarlos).
 
 ## Estado actual

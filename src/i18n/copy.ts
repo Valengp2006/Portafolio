@@ -42,6 +42,10 @@ export const ui = {
     myRole: { es: "Mi rol", en: "My role" },
   },
   project: {
+    reveal: { es: "Revelar", en: "Reveal" },
+    hide: { es: "Ocultar", en: "Hide" },
+    brief: { es: "Resumen en 30 segundos", en: "30-second summary" },
+    index: { es: "Índice", en: "Index" },
     viewImage: { es: "Ampliar imagen", en: "Enlarge image" },
     viewer: { es: "Visor de imágenes", en: "Image viewer" },
     closeViewer: { es: "Cerrar visor", en: "Close viewer" },

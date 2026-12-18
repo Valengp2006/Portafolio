@@ -1,0 +1,24 @@
+---
+// Dibujo de un gesto de Orquesta Corporal (figura de línea). Decorativo: el gesto ya está escrito.
+interface Props { kind: string }
+const { kind } = Astro.props;
+// Brazos según el gesto: derecha de la persona a la derecha del dibujo (vista en espejo, como la cámara).
+const arms: Record<string, { r: string; l: string; extra?: string }> = {
+  pulse: { r: "M46 36 L60 40 L66 28", l: "M34 36 L24 48 L24 58", extra: "M68 18 v-6 M75 24 l5 -4" },
+  cue: { r: "M46 36 L56 48 L56 58", l: "M34 36 L18 32 L6 26", extra: "M4 18 l-2 -4" },
+  dynamic: { r: "M46 36 L58 24 L64 12", l: "M34 36 L22 24 L16 12" },
+  cut: { r: "M46 36 L60 34 L70 26", l: "M34 36 L20 34 L10 26" },
+};
+const a = arms[kind];
+---
+{a && (
+  <svg class={`gesture g-${kind}`} viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+    <g class="body">
+      <circle cx="40" cy="20" r="8" />
+      <path d="M40 28 V52 M34 36 H46 M40 52 L30 72 M40 52 L50 72" />
+      <g class="armr"><path d={a.r} /></g>
+      <g class="arml"><path d={a.l} /></g>
+      {a.extra && <path d={a.extra} opacity="0.5" />}
+    </g>
+  </svg>
+)}

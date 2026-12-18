@@ -24,6 +24,7 @@ const { lang } = Astro.props;
         <div class="sheet-scroll" data-src={pagePath(lang, "projects", p.slug)}>
           <article class="sheet-panel">
             <div class="sheet-bar">
+              <span class="sheet-progress" aria-hidden="true"></span>
               <button type="button" class="sheet-close"><span aria-hidden="true">←</span> {experience.close[lang]}</button>
               {chapters.length > 0 && (
                 <div class="sheet-index" role="group" aria-label={experience.indexLabel[lang]}>
@@ -225,9 +226,11 @@ const { lang } = Astro.props;
       button.addEventListener("click", () => titles()[i] && scroller.scrollBy({ top: offset(titles()[i]), behavior: reduced.matches ? "auto" : "smooth" }))
     );
     let last = -1;
+    const progress = sheet.querySelector<HTMLElement>(".sheet-progress")!;
     scroller.addEventListener(
       "scroll",
       () => {
+        progress.style.transform = `scaleX(${Math.min(1, scroller.scrollTop / Math.max(1, scroller.scrollHeight - scroller.clientHeight))})`;
         let now = -1;
         titles().forEach((title, i) => { if (offset(title) < scroller.clientHeight * 0.3) now = i; });
         if (now === last) return;
@@ -310,6 +313,7 @@ const { lang } = Astro.props;
     background: var(--paper);
     border-bottom: 1px solid var(--line);
   }
+  .sheet-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
   .sheet-close { grid-column: 1; font: 500 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
   .sheet-page { grid-column: 3; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
   .sheet-index { grid-column: 2; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; justify-content: safe center; }
