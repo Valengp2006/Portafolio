@@ -1,9 +1,9 @@
 ---
 // Fase 3: la ficha de cada proyecto, que se "levanta" desde su tarjeta.
 // Aquí solo va la portada de cada ficha. El contenido se trae de la página del proyecto al abrirla,
-// así no se duplica en el HTML del inicio. VisualBlocks se importa para que sus estilos estén cargados.
+// así no se duplica en el HTML del inicio. blocks.css se importa para que sus estilos estén cargados.
 // Sin JavaScript las fichas no se muestran y los enlaces abren la página del proyecto.
-import VisualBlocks from "./VisualBlocks.astro";
+import "../styles/blocks.css";
 import Atmosphere from "./Atmosphere.astro";
 import { heroCards, atmosphereOf } from "../data/experience";
 import { publicBlocks } from "../data/pending";
@@ -53,7 +53,6 @@ const { lang } = Astro.props;
               {p.note && <p class="sheet-note" role="note">{p.note[lang]}</p>}
             </div>
             <div class="sheet-body"></div>
-            {false && <VisualBlocks blocks={[]} lang={lang} />}
           </article>
         </div>
       </dialog>

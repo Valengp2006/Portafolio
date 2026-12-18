@@ -111,6 +111,7 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 
 - Barra única en todo el sitio (`QuickBar.astro`): Proyectos, Sobre mí, Servicios, Contacto, CV y ES/EN, con anclas al inicio. `Nav.astro` queda solo para la versión clásica. Un solo `header` y un solo `nav` por página.
 - Las fichas del inicio traen su contenido de `/proyectos/<slug>/` al abrirse; no volver a renderizar los `blocks` en el HTML del inicio.
+- Los estilos de los bloques viven en `src/styles/blocks.css` (no en el componente) porque las fichas del inicio insertan el HTML al abrirse; lo importan `VisualBlocks.astro` y `ProjectSheets.astro` (arreglo del 17-dic-2026).
 - Bajo la pila hay "Más proyectos" (`MoreProjects.astro`): los proyectos con `tier` distinto de 1, con miniatura en `public/images/experiencia/<slug>.webp`.
 - Filtros nuevos: `gamification` y `generative`.
 - Imágenes para compartir (1200×630) en `public/images/og/`, una por proyecto (`<slug>.jpg`) e `inicio-es|en.jpg` (la del inicio está por confirmar).
