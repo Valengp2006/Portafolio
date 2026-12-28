@@ -54,11 +54,11 @@ const awards = ["dissonance", "pasos-de-tradicion"].flatMap((slug) => {
           </div>
           <div class="aside-col">
             <div class="skill-col">
-              <h3 class="skill-title">{about.langsTitle[lang]}</h3>
+              <h2 class="skill-title">{about.langsTitle[lang]}</h2>
               <div class="pills">{about.languages[lang].map((t) => <span class="tag-pill">{t}</span>)}</div>
             </div>
             <div class="skill-col">
-              <h3 class="skill-title">{about.trainingTitle[lang]}</h3>
+              <h2 class="skill-title">{about.trainingTitle[lang]}</h2>
               <ul class="train">{about.training.map((t) => <li>{t[lang]}</li>)}</ul>
             </div>
           </div>

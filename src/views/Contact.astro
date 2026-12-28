@@ -37,7 +37,7 @@ const { lang } = Astro.props;
       <div class="wrap info-wrap reveal">
         {contact.info.map((i) => (
           <div class="info-item">
-            <h3 class="info-label">{i.label[lang]}</h3>
+            <h2 class="info-label">{i.label[lang]}</h2>
             <p class="info-body">{i.body[lang]}</p>
           </div>
         ))}
