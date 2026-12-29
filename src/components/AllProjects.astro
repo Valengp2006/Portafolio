@@ -1,0 +1,101 @@
+---
+// Todos los proyectos en un carrusel: se filtra con chips y se arrastra, desliza o mueve con las flechas.
+// Sin JavaScript es una fila con desplazamiento normal.
+import { published } from "../data/projects";
+import MiniCard from "./MiniCard.astro";
+import { pagePath, type Lang } from "../i18n";
+import { ui } from "../i18n/copy";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui.projectsPage;
+const cats = (["immersive", "ux", "vision", "av", "gamification", "generative"] as const).filter((c) => published.some((p) => p.categories.includes(c)));
+---
+<section class="all scene scene-warm" id="todos" aria-labelledby="all-title">
+  <div class="inner">
+    <h2 id="all-title">{ui.project.all[lang]}</h2>
+    <div class="filters" role="group" aria-label={t.filterLabel[lang]} data-one={t.countOne[lang]} data-many={t.countMany[lang]} hidden>
+      <button type="button" data-cat="all" aria-pressed="true">{t.filterAll[lang]}</button>
+      {cats.map((c) => <button type="button" data-cat={c} aria-pressed="false">{t.cats[c][lang]}</button>)}
+    </div>
+    <p class="live" role="status"></p>
+    <ul class="rail" tabindex="0" aria-labelledby="all-title">
+      {published.map((p) => <li data-cats={p.categories.join(" ")}><MiniCard p={p} lang={lang} /></li>)}
+    </ul>
+    <div class="foot">
+      <div class="arrows" hidden>
+        <button type="button" data-go="-1" aria-label={ui.links.prevProject[lang]}>←</button>
+        <button type="button" data-go="1" aria-label={ui.links.nextProject[lang]}>→</button>
+      </div>
+      <a class="all-link" href={pagePath(lang, "projects")}>{ui.common.allProjects[lang]}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>("#todos")!;
+  const bar = section.querySelector<HTMLElement>(".filters")!;
+  const live = section.querySelector<HTMLElement>(".live")!;
+  const rail = section.querySelector<HTMLElement>(".rail")!;
+  const arrows = section.querySelector<HTMLElement>(".arrows")!;
+  const items = [...rail.querySelectorAll<HTMLElement>(":scope > li")];
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  bar.hidden = arrows.hidden = false;
+
+  const go = (dir: number) => {
+    const card = items.find((li) => !li.hidden)!;
+    rail.scrollBy({ left: dir * (card.offsetWidth + 20), behavior: still.matches ? "auto" : "smooth" });
+  };
+  arrows.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLElement>("button");
+    if (b) go(Number(b.dataset.go));
+  });
+  rail.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    go(e.key === "ArrowLeft" ? -1 : 1);
+  });
+
+  bar.addEventListener("click", (e) => {
+    const button = (e.target as Element).closest("button");
+    if (!button) return;
+    const cat = button.dataset.cat!;
+    bar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    let n = 0;
+    items.forEach((li) => {
+      li.hidden = cat !== "all" && !li.dataset.cats!.split(" ").includes(cat);
+      if (!li.hidden) n++;
+    });
+    rail.scrollLeft = 0;
+    live.textContent = n === 1 ? bar.dataset.one! : `${n} ${bar.dataset.many}`;
+  });
+
+  // Arrastre con el mouse; en pantallas táctiles el deslizamiento ya es nativo.
+  let from: number | null = null, start = 0, moved = false;
+  rail.addEventListener("pointerdown", (e) => { moved = false; if (e.pointerType === "mouse" && e.button === 0) { from = e.clientX; start = rail.scrollLeft; } });
+  addEventListener("pointermove", (e) => {
+    if (from === null) return;
+    if (Math.abs(e.clientX - from) > 6) { moved = true; rail.classList.add("dragging"); }
+    if (moved) rail.scrollLeft = start - (e.clientX - from);
+  });
+  addEventListener("pointerup", () => { from = null; rail.classList.remove("dragging"); });
+  rail.addEventListener("click", (e) => { if (moved) e.preventDefault(); }, true);
+</script>
+
+<style>
+  .inner { max-width: 1320px; margin: 0 auto; padding: clamp(56px, 8vh, 96px) clamp(20px, 5vw, 80px); }
+  h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 28px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+  .filters[hidden], .arrows[hidden] { display: none; }
+  .filters button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 500 14px var(--font-body); cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .live { min-height: 20px; margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
+  .rail { list-style: none; margin: 0; padding: 6px 2px 18px; display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; scrollbar-width: thin; cursor: grab; }
+  .rail.dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+  .rail li { flex: 0 0 min(320px, 80%); margin: 0; scroll-snap-align: start; }
+  .rail li[hidden] { display: none; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
+  .arrows { display: flex; gap: 10px; }
+  .arrows button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 18px; cursor: pointer; }
+  .all-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 500; margin-left: auto; }
+</style>

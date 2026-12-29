@@ -1,12 +1,4 @@
-/* Escenas del inicio, motivo de marca, y barra en píldora (rama mundo-interactivo, fase 1).
-   El motivo se cambia en la línea marcada: onda | estrella | hilo. */
-:root {
-  --motif-onda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'%3E%3Cpath d='M2 12 C8 1 14 1 20 12 S32 23 38 12 S50 1 56 12 Q59 17 62 15' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --motif-estrella: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'%3E%3Cpath d='M32 1 C33.5 8 36 10.5 43 12 C36 13.5 33.5 16 32 23 C30.5 16 28 13.5 21 12 C28 10.5 30.5 8 32 1 Z' fill='black'/%3E%3Ccircle cx='10' cy='12' r='2.5'/%3E%3Ccircle cx='54' cy='12' r='2.5'/%3E%3C/svg%3E");
-  --motif-hilo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'%3E%3Cpath d='M2 17 C14 17 20 3 30 4 C40 5 36 20 28 18 C21 16 28 6 42 9 S56 16 62 10' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-
-  --motif: var(--motif-onda);          /* ← motivo */
-}
+/* Escenas del inicio y barra en píldora (rama mundo-interactivo). */
 
 /* ---------- Escenas ---------- */
 .xp section.scene { position: relative; isolation: isolate; border: 0; background: transparent; color: var(--ink); }
@@ -19,50 +11,19 @@
   border-radius: clamp(24px, 4vw, 56px) clamp(24px, 4vw, 56px) 0 0;
   transform-origin: 50% 0;
 }
-/* Patrón sutil con el motivo, en la esquina superior de cada escena */
-.xp section.scene::after {
-  content: "";
-  position: absolute;
-  top: 24px;
-  right: 0;
-  width: min(420px, 45%);
-  height: 200px;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--ink);
-  opacity: 0.09;
-  -webkit-mask: var(--motif) repeat 0 0 / 64px 28px;
-  mask: var(--motif) repeat 0 0 / 64px 28px;
-}
-/* Viñeta: el motivo encima de cada titular de escena */
-.xp section.scene h2::before {
-  content: "";
-  display: block;
-  width: 64px;
-  height: 24px;
-  margin-bottom: 10px;
-  background: var(--vignette);
-  -webkit-mask: var(--motif) no-repeat left center / contain;
-  mask: var(--motif) no-repeat left center / contain;
-}
-/* En las secciones de proyectos no va el motivo (pedido de Valentina). */
-.xp section.deck.scene::after, .xp section.more.scene::after,
-.xp section.deck.scene h2::before, .xp section.more.scene h2::before { content: none; }
 /* El bloque de color se abre al entrar (solo transform; el texto nunca pierde su fondo). */
 @media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
   @supports (animation-timeline: view()) {
     .xp section.scene::before { animation: scene-open linear both; animation-timeline: var(--tl, view()); animation-range: entry 0px entry 420px; }
-    .xp section.scene::after { animation: motif-drift linear both; animation-timeline: var(--tl, view()); }
   }
 }
 @keyframes scene-open { from { transform: scaleX(0.94); } }
-@keyframes motif-drift { from { transform: translateX(-64px); } to { transform: translateX(0); } }
 
-.xp .scene-paper { --scene: var(--paper); --vignette: var(--accent-cosmos); }
-.xp .scene-warm { --scene: var(--surface-warm); --vignette: var(--accent-muse); }
+.xp .scene-paper { --scene: var(--paper); }
+.xp .scene-warm { --scene: var(--surface-warm); }
 
 /* Escenas oscuras: se invierten los tokens, así los componentes no cambian. */
-.xp section.scene-ink, .xp section.scene-violet, .xp section.scene-wine {
+.xp section.scene-ink {
   --paper: var(--scene);
   --ink: #FAF7F2;
   --ink-soft: color-mix(in srgb, #FAF7F2 82%, var(--scene));
@@ -70,15 +31,15 @@
   --line: color-mix(in srgb, #FAF7F2 26%, var(--scene));
   --surface: color-mix(in srgb, #FAF7F2 7%, var(--scene));
   --surface-warm: var(--scene);
-  --vignette: #FAF7F2;
 }
 .xp .scene-ink { --scene: #1F1B16; }
-.xp .scene-violet { --scene: var(--accent-cosmos-text); }
-.xp .scene-wine { --scene: var(--accent-muse-text); }
 
 /* En la escena de tinta, las tarjetas de proyecto siguen siendo de papel. */
 .xp .scene-ink .deck-card { --ink: #1F1B16; --ink-soft: #57504A; --surface: #FFFFFF; color: var(--ink); }
 .xp .scene-ink .deck-tags li { color: #1F1B16; }
+.xp .scene-ink .pcard { --paper: #FAF7F2; --ink: #1F1B16; --ink-soft: #57504A; --ink-muted: #8A837A; --line: #E4DFD6; }
+/* "Más proyectos" continúa la escena de la pila: sin corte ni hueco entre las dos */
+.xp section.more.scene::before { border-radius: 0; animation: none; }
 
 /* ---------- Barra en píldora flotante (solo en el inicio) ---------- */
 html:not(.sheet-open) body:has(main.xp) .quick {
@@ -115,11 +76,6 @@ html body:has(main.xp) .quick .quick-links a[aria-current="location"] { padding:
   /* El punto de "Busco prácticas" late */
   .xp .xp-badge::before { box-shadow: 0 0 0 0 #2E9B6F; animation: pulse 2.4s ease-out infinite; }
 
-  /* La onda de cada titular se extiende al entrar */
-  @supports (animation-timeline: view()) {
-    .xp section.scene h2::before { transform-origin: 0 50%; animation: wave-out linear both; animation-timeline: var(--tl, view()); animation-range: entry 20% cover 30%; }
-  }
-
   /* Respuestas al puntero */
   .xp :is(.deck-link, .all a, .tool > summary, .filters button, .mail a, .links a) { transition: translate 0.2s var(--ease-out), background-color 0.2s ease; }
   .xp :is(.deck-link, .all a, .tool > summary, .filters button, .mail a, .links a):is(:hover, :focus-visible) { translate: 0 -3px; }
@@ -133,4 +89,8 @@ html body:has(main.xp) .quick .quick-links a[aria-current="location"] { padding:
 @keyframes pop-in { from { opacity: 0; scale: 0.82; translate: 0 18px; } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes pulse { 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
-@keyframes wave-out { from { transform: scaleX(0.15); } }
+
+/* ---------- Titulares por línea (los prepara src/scripts/headlines.ts) ---------- */
+.xp h2.kinetic .kw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.xp h2.kinetic .kw > span { display: inline-block; transform: translateY(115%); }
+.xp h2.kinetic.go .kw > span { transform: none; transition: transform 0.6s var(--ease-out) calc(var(--line-n) * 0.11s); }

@@ -146,10 +146,14 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 
 ## Mundo interactivo (rama `mundo-interactivo`, sin publicar)
 
-- Pedido de Valentina (28-dic-2026), por fases: 1 firma y escenas (por revisar) · 2 cosas que se manipulan · 3 pulido. No hacer merge ni deploy sin su aprobación. No inventar nombres, cifras ni textos; sin formularios ni datos personales nuevos. Cada fase se entrega con diff y capturas a 1440/768/390.
-- Fase 1: firma del nombre en el hero (`Signature.astro`); escenas de color por sección, motivo de marca (onda, provisional: también hay estrella e hilo), y barra en píldora, todo en `src/styles/scenes.css` y solo en el inicio.
-- Animaciones pequeñas (pedido del 28-dic): entrada de las tarjetas, latido de disponibilidad, onda de los titulares y respuestas al cursor. Valentina descartó el cursor propio y la onda en las secciones de proyectos (no volver a ponerlos). Ninguna con `prefers-reduced-motion`.
+- Pedido de Valentina (28-dic-2026), por fases: 1 firma y escenas (aprobada) · 2 cosas que se manipulan (por revisar) · 3 pulido. No hacer merge ni deploy sin su aprobación. No inventar nombres, cifras ni textos; sin formularios ni datos personales nuevos. Cada fase se entrega con diff y capturas a 1440/768/390.
+- Fase 1: firma del nombre en el hero (`Signature.astro`); escenas de color por sección (sin motivo de marca: Valentina vio demasiadas ondas y se quitaron todas; no volver a ponerlas), y barra en píldora, todo en `src/styles/scenes.css` y solo en el inicio.
+- Animaciones pequeñas (pedido del 28-dic): entrada de las tarjetas, latido de disponibilidad y respuestas al cursor. Valentina descartó el cursor propio y la onda (no volver a ponerlos). Ninguna con `prefers-reduced-motion`.
 - El minificador funde `animation` + `animation-timeline: view()` en un atajo inválido: usar `animation-timeline: var(--tl, view())`. Las animaciones de scroll de la pila en móvil y de las fichas no funcionaban en lo publicado.
+
+- Fase 2: orden del inicio: hero, pila 3D (Valentina la conserva), `MoreProjects` (pila de cartas), `AllProjects` (carrusel con filtros de los 9, además de la pila, a pedido suyo), `HowIWork` (pasos de `home.steps` con hilo), `Marquee` (disciplinas de Contacto › Enfoque), Sobre mí (fondo claro: Valentina lo vio saturado y descartó las herramientas que caen; no volver a ponerlos; personalidad solo con la frase destacada y su trazo), Servicios (sus acordeones son las preguntas frecuentes) y Contacto (tarjeta clara centrada; el fondo vino no le gustó). Titulares por línea en `src/scripts/headlines.ts`. `MiniCard.astro` es la tarjeta de las dos listas nuevas (`ProjectCard.astro` sigue siendo la de la versión clásica y /proyectos).
+
+- Ajustes de Valentina a la fase 2: sin ondas; Contacto en tarjeta clara centrada; `MoreProjects` es la continuación oscura de la pila 3D, a todo el ancho; Sobre mí en el inicio lleva retrato, frase destacada y herramientas por grupos con `ToolTile.astro` (nivel en palabras y rayas, portadas de los proyectos según `connections.ts`). `ToolChip.astro` queda para la página Sobre mí.
 
 ## Estado actual
 
@@ -159,7 +163,7 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 
 ## Pendientes
 
-- Confirmar el motivo de marca (onda, estrella o hilo) y los colores de las escenas (violeta y vino salen de los acentos de Cosmos y MUSE).
+- Confirmar que los cuatro pasos de `home.steps` describen su proceso, y si quiere preguntas frecuentes generales (hoy solo están las de Servicios).
 - Datos [PENDIENTE] (ocultos en el sitio): Dissonance (fecha y perfil de las pruebas, cuáles dos puzzles quedaron, cambios en VR, aprendizaje como directora creativa); MUSE (materia, qué no fue suyo, cambios tras las pruebas); Orquesta (pruebas con personas, aprendizajes); Pasos (pruebas con personas); Cosmos (materia, resultados medidos).
 - Hablar con el equipo sobre los créditos publicados en el sitio de Dissonance (página de Equipo).
 - Portadas finales de los proyectos, fotos de Cosmos en mejor calidad, remoto local de `hechizos-disney` al repo `encantar`, actualizar CV y LinkedIn.

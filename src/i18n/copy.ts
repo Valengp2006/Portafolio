@@ -18,6 +18,7 @@ export const ui = {
   links: {
     prevProject: { es: "Proyecto anterior", en: "Previous project" },
     nextProject: { es: "Siguiente proyecto", en: "Next project" },
+    pauseBand: { es: "Pausar la banda", en: "Pause the band" },
     usedIn: { es: "Usada en", en: "Used in" },
     backing: { es: "Proyectos que lo respaldan", en: "Projects behind it" },
     copyMail: { es: "Copiar correo", en: "Copy email" },

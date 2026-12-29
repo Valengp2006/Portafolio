@@ -1,108 +1,115 @@
 ---
-// Los proyectos que no están en la pila, en tarjetas compactas y sin animación.
-// Textos y atribuciones salen de `projects.ts`, los mismos de /proyectos/.
+// "Más proyectos": una pila de cartas que se pasan. Sin JavaScript es una cuadrícula.
 import { published } from "../data/projects";
-import { asset, pagePath, type Lang } from "../i18n";
+import MiniCard from "./MiniCard.astro";
+import type { Lang } from "../i18n";
 import { ui, experience } from "../i18n/copy";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const rest = published.filter((p) => p.tier !== 1);
-const t = ui.projectsPage;
-const cats = (["immersive", "ux", "vision", "av", "gamification", "generative"] as const).filter((c) => rest.some((p) => p.categories.includes(c)));
-/** La segunda imagen de la galería, para la vista previa al señalar la tarjeta. */
-const peek = (p: (typeof rest)[number]) => {
-  const shots = p.blocks.flatMap((b) => (b.type === "gallery" ? b.items : []));
-  return shots.find((i) => i.src !== p.cover)?.src;
-};
 ---
-<section class="more scene scene-paper" id="mas-proyectos" aria-labelledby="more-title">
+<section class="more scene scene-ink" id="mas-proyectos" aria-labelledby="more-title">
   <div class="inner">
-    <h2 id="more-title">{experience.moreTitle[lang]}</h2>
-    <div class="filters" role="group" aria-label={t.filterLabel[lang]} data-one={t.countOne[lang]} data-many={t.countMany[lang]} hidden>
-      <button type="button" data-cat="all" aria-pressed="true">{t.filterAll[lang]}</button>
-      {cats.map((c) => <button type="button" data-cat={c} aria-pressed="false">{t.cats[c][lang]}</button>)}
+    <div class="side">
+      <h2 id="more-title">{experience.moreTitle[lang]}</h2>
+      <div class="ctrl" hidden>
+        <button type="button" data-pass="-1" aria-label={ui.links.prevProject[lang]}>←</button>
+        <p role="status"><span data-now>1</span> / {rest.length}</p>
+        <button type="button" data-pass="1" aria-label={ui.links.nextProject[lang]}>→</button>
+      </div>
     </div>
-    <p class="live" role="status"></p>
-    <ul class="grid">
-      {rest.map((p) => (
-        <li data-cats={p.categories.join(" ")}>
-          <a href={pagePath(lang, "projects", p.slug)}>
-            {p.cover && (
-              <span class="shot">
-                <img src={asset(`images/experiencia/${p.slug}.webp`)} width="560" height="350" alt="" loading="lazy" decoding="async" />
-                {peek(p) && <img class="peek" data-src={asset(peek(p)!)} width="560" height="350" alt="" />}
-              </span>
-            )}
-            <span class="body">
-              <h3>{p.title}</h3>
-              <span class="tags">{p.tags.map((tag) => <span style={`background:${p.tint}; color:${p.textColor};`}>{tag[lang]}</span>)}</span>
-              <span class="meta">{ui.card.academic[lang]} · {ui.card[p.mode][lang]}</span>
-              <span class="role"><strong>{ui.card.myRole[lang]}:</strong> {p.roleLine[lang]}</span>
-            </span>
-          </a>
-        </li>
-      ))}
+    <ul class="pile">
+      {rest.map((p) => <li><MiniCard p={p} lang={lang} /></li>)}
     </ul>
-    <p class="all"><a href={pagePath(lang, "projects")}>{ui.common.allProjects[lang]}</a></p>
   </div>
 </section>
 
 <script>
   const section = document.querySelector<HTMLElement>(".more")!;
-  const bar = section.querySelector<HTMLElement>(".filters")!;
-  const live = section.querySelector<HTMLElement>(".live")!;
-  const items = [...section.querySelectorAll<HTMLElement>("li[data-cats]")];
-  bar.hidden = false;
-  bar.addEventListener("click", (e) => {
-    const button = (e.target as Element).closest("button");
-    if (!button) return;
-    const cat = button.dataset.cat!;
-    bar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-    let n = 0;
-    items.forEach((li) => {
-      li.hidden = cat !== "all" && !li.dataset.cats!.split(" ").includes(cat);
-      if (!li.hidden) n++;
+  const pile = section.querySelector<HTMLElement>(".pile")!;
+  const ctrl = section.querySelector<HTMLElement>(".ctrl")!;
+  const now = section.querySelector<HTMLElement>("[data-now]")!;
+  const items = [...pile.querySelectorAll<HTMLElement>(":scope > li")];
+  let top = 0, startX = 0, dx = 0, dragging = false, moved = false;
+
+  function show() {
+    items.forEach((li, i) => {
+      const d = (i - top + items.length) % items.length;
+      li.style.setProperty("--d", String(d));
+      li.inert = d !== 0;
     });
-    live.textContent = n === 1 ? bar.dataset.one! : `${n} ${bar.dataset.many}`;
+    now.textContent = String(top + 1);
+  }
+  const pass = (dir: number) => { top = (top + dir + items.length) % items.length; show(); };
+
+  pile.classList.add("is-pile");
+  ctrl.hidden = false;
+  show();
+  ctrl.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLElement>("button");
+    if (b) pass(Number(b.dataset.pass));
   });
-  // La segunda imagen solo se descarga cuando alguien señala la tarjeta.
-  items.forEach((li) => {
-    const img = li.querySelector<HTMLImageElement>(".peek");
-    if (!img) return;
-    const load = () => { if (!img.src) { img.addEventListener("load", () => img.classList.add("ready"), { once: true }); img.src = img.dataset.src!; } };
-    li.addEventListener("pointerenter", load);
-    li.addEventListener("focusin", load);
+  // Deslizar la carta de arriba para pasarla.
+  pile.addEventListener("pointerdown", (e) => { dragging = true; moved = false; startX = e.clientX; dx = 0; });
+  addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    dx = e.clientX - startX;
+    if (Math.abs(dx) > 6) moved = true;
+    if (!moved) return;
+    items[top].classList.add("held");
+    items[top].style.setProperty("--dx", `${dx}px`);
   });
+  const release = () => {
+    if (!dragging) return;
+    dragging = false;
+    const li = items[top];
+    li.classList.remove("held");
+    li.style.removeProperty("--dx");
+    if (Math.abs(dx) > 90) pass(1);
+    dx = 0;
+  };
+  addEventListener("pointerup", release);
+  addEventListener("pointercancel", release);
+  pile.addEventListener("click", (e) => { if (moved) e.preventDefault(); }, true);
 </script>
 
 <style>
-  .more { border-top: 1px solid var(--line); }
-  .inner { max-width: 1320px; margin: 0 auto; padding: clamp(56px, 8vh, 96px) clamp(20px, 5vw, 80px); }
-  h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 32px; }
-  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .more { overflow: hidden; }
+  .inner { max-width: 1320px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 56px) clamp(72px, 10vh, 112px); display: grid; grid-template-columns: minmax(240px, 380px) minmax(0, 1fr); gap: 40px; align-items: center; padding-top: clamp(48px, 7vh, 80px); }
+  h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 3.4vw, 46px); line-height: 1.05; margin: 0 0 28px; }
+  .pile { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
   li { margin: 0; }
-  li a { display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  li a:hover { border-color: var(--ink-muted); }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
-  .filters[hidden] { display: none; }
-  .filters button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 500 14px var(--font-body); cursor: pointer; }
-  .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .live { min-height: 20px; margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
-  li[hidden] { display: none; }
-  .shot { display: block; position: relative; overflow: hidden; }
-  .peek { position: absolute; inset: 0; height: 100%; opacity: 0; }
-  li a:is(:hover, :focus-visible) .peek.ready { opacity: 1; }
-  @media (prefers-reduced-motion: no-preference) { .peek { transition: opacity 0.5s ease; } }
-  img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--line); }
-  .body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 16px 20px; }
-  h3 { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.25; margin: 0; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tags span { font-size: 13px; line-height: 18px; padding: 4px 9px; border-radius: 999px; }
-  .meta { font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
-  .role { font-size: 14px; line-height: 1.45; }
-  .all { text-align: center; margin: 36px 0 0; }
-  .all a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 500; }
-  @media (max-width: 1099px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 719px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .pile.is-pile { grid-template-columns: minmax(0, 1fr); padding: 0 48px 48px 0; }
+  .is-pile li {
+    grid-area: 1 / 1;
+    z-index: calc(20 - var(--d));
+    transform: translate(calc(var(--d) * 14px + var(--dx, 0px)), calc(var(--d) * 14px)) rotate(calc(var(--d) * 0.9deg));
+    transform-origin: 50% 100%;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+  }
+  .is-pile li.held { transform: translate(var(--dx), 0) rotate(calc(var(--dx) / 40px * 1deg)); cursor: grabbing; }
+  .is-pile li :global(.pcard) { box-shadow: 0 24px 40px -30px rgba(0, 0, 0, 0.7); }
+  @media (min-width: 720px) {
+    .is-pile li :global(.pcard) { flex-direction: row; align-items: stretch; }
+    .is-pile li :global(.pcard img) { width: 56%; height: auto; min-height: 320px; aspect-ratio: auto; }
+    .is-pile li :global(.pcard .body) { flex: 1; justify-content: center; padding: 28px; }
+    .is-pile li :global(.pcard h3) { font-size: 28px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .is-pile li:not(.held) { transition: transform 0.45s var(--ease-out); } }
+  .ctrl { display: flex; align-items: center; gap: 18px; }
+  .ctrl[hidden] { display: none; }
+  .ctrl p { margin: 0; min-width: 4em; text-align: center; color: var(--ink-soft); font-family: var(--font-display); font-size: 20px; }
+  button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 18px; cursor: pointer; }
+  button:hover { border-color: var(--ink); }
+  @media (max-width: 899px) {
+    .inner { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .side { display: contents; }
+    h2 { order: 0; }
+    .pile { order: 1; }
+    .ctrl { order: 2; justify-content: center; }
+    .pile.is-pile { padding: 0 40px 44px 0; }
+  }
 </style>

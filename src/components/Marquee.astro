@@ -1,0 +1,43 @@
+---
+// Banda con las disciplinas (las mismas de "Enfoque" en Contacto).
+// Se pausa con el botón o al señalarla; con movimiento reducido queda quieta.
+import { contact, ui } from "../i18n/copy";
+import type { Lang } from "../i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const words = contact.info.find((i) => i.label.es === "Enfoque")!.body[lang].split("·").map((w) => w.trim());
+---
+<div class="band">
+  <p class="sr">{words.join(", ")}</p>
+  <div class="belt" aria-hidden="true">
+    {[0, 1].map(() => <div class="run">{[...words, ...words].map((w) => <span>{w}<i></i></span>)}</div>)}
+  </div>
+  <button type="button" aria-pressed="false" aria-label={ui.links.pauseBand[lang]} hidden></button>
+</div>
+
+<script>
+  const band = document.querySelector<HTMLElement>(".band")!;
+  const button = band.querySelector("button")!;
+  button.hidden = false;
+  button.addEventListener("click", () => button.setAttribute("aria-pressed", String(band.classList.toggle("paused"))));
+</script>
+
+<style>
+  .band { position: relative; overflow: hidden; padding: 14px 0; background: var(--paper); border-block: 1px solid var(--line); color: var(--ink-soft); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .belt { display: flex; width: max-content; }
+  .run { display: flex; flex: none; }
+  .run span { display: flex; align-items: center; gap: 28px; padding-right: 28px; font-family: var(--font-display); font-size: clamp(18px, 1.8vw, 24px); white-space: nowrap; }
+  .run i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-muted); }
+  button { position: absolute; right: 10px; box-shadow: 0 0 0 10px var(--paper); top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #FAF7F2; color: #1F1B16; cursor: pointer; }
+  button[hidden] { display: none; }
+  button::after { content: "❚❚"; font-size: 11px; }
+  button[aria-pressed="true"]::after { content: "▶"; font-size: 13px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .belt { animation: band 34s linear infinite; }
+    .band:hover .belt, .band.paused .belt { animation-play-state: paused; }
+  }
+  @media (prefers-reduced-motion: reduce) { button { display: none; } }
+  @keyframes band { to { transform: translateX(-50%); } }
+</style>

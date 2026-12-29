@@ -1,0 +1,59 @@
+---
+// Una herramienta como ficha visual: nombre, nivel en palabras y en rayas, y las portadas de los
+// proyectos donde se usó. Al abrirla muestra los enlaces. Solo HTML.
+import { published } from "../data/projects";
+import { toolProjects } from "../data/connections";
+import { asset, pagePath, type Lang, type L } from "../i18n";
+import { ui } from "../i18n/copy";
+
+interface Props { item: { name: L; level?: L }; lang: Lang }
+const { item, lang } = Astro.props;
+const list = (toolProjects[item.name.es] ?? []).flatMap((slug) => published.filter((p) => p.slug === slug));
+// Las rayas solo dibujan la palabra del nivel; sin nivel declarado no hay rayas.
+const word = item.level?.es.split(";")[0];
+const steps = ({ "básico": 1, "básico-intermedio": 2, "intermedio-avanzado": 3 } as Record<string, number>)[word ?? ""];
+---
+<details class="tile" name="tool">
+  <summary>
+    <span class="name">{item.name[lang]}</span>
+    {item.level && (
+      <span class="level">
+        {steps && <span class="bars" aria-hidden="true">{[1, 2, 3, 4].map((n) => <i class={n <= steps ? "on" : ""}></i>)}</span>}
+        {item.level[lang]}
+      </span>
+    )}
+    {list.length > 0 && (
+      <span class="covers" aria-hidden="true">
+        {list.slice(0, 4).map((p) => p.cover && <img src={asset(`images/experiencia/${p.slug}.webp`)} width="56" height="56" alt="" loading="lazy" decoding="async" />)}
+        {list.length > 4 && <b>+{list.length - 4}</b>}
+      </span>
+    )}
+  </summary>
+  {list.length > 0 && (
+    <div class="used">
+      <span class="used-t">{ui.links.usedIn[lang]}</span>
+      <ul>{list.map((p) => <li><a href={pagePath(lang, "projects", p.slug)} data-sheet={p.slug}>{p.title}</a></li>)}</ul>
+    </div>
+  )}
+</details>
+
+<style>
+  .tile { height: 100%; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); }
+  .tile[open] { border-color: var(--ink); }
+  summary { display: flex; flex-direction: column; gap: 8px; height: 100%; box-sizing: border-box; padding: 12px 14px; cursor: pointer; list-style: none; border-radius: 14px; }
+  summary::-webkit-details-marker { display: none; }
+  .name { font-weight: 600; font-size: 14px; line-height: 1.35; }
+  .level { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; line-height: 1.35; color: var(--ink-soft); }
+  .bars { display: inline-flex; gap: 3px; }
+  .bars i { width: 14px; height: 5px; border-radius: 3px; background: var(--line); }
+  .bars i.on { background: var(--group); }
+  .covers { display: flex; align-items: center; margin-top: auto; }
+  .covers img, .covers b { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--paper); object-fit: cover; }
+  .covers img + img, .covers b { margin-left: -8px; }
+  .covers b { display: grid; place-items: center; background: var(--surface-tag, #F0ECE4); color: #1F1B16; font-size: 12px; font-weight: 600; }
+  .used { padding: 0 14px 10px; }
+  .used-t { font-size: 13px; color: var(--ink-soft); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin: 0; }
+  a { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+</style>
