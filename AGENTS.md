@@ -144,9 +144,9 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 - Ilustraciones de Servicios: se conservan; se puede proponer cambiarlas por capturas de los proyectos.
 - Fase 4 (28-dic-2026): QA en Chrome automatizado (ES/EN, 320 a 1440, teclado, movimiento reducido, sin JavaScript, enlaces) y Lighthouse de main contra la rama: sin regresiones. Se corrigió el orden de títulos en Sobre mí y Contacto. La transición entre páginas a veces se omite en la primera visita, igual que en main.
 
-## Mundo interactivo (rama `mundo-interactivo`, sin publicar)
+## Mundo interactivo (publicado el 28-dic-2026)
 
-- Pedido de Valentina (28-dic-2026), por fases: 1 firma y escenas (aprobada) · 2 cosas que se manipulan (por revisar) · 3 pulido. No hacer merge ni deploy sin su aprobación. No inventar nombres, cifras ni textos; sin formularios ni datos personales nuevos. Cada fase se entrega con diff y capturas a 1440/768/390.
+- Pedido de Valentina (28-dic-2026), por fases: 1 firma y escenas (aprobada) · 2 cosas que se manipulan (aprobada) · 3 pulido (aprobada). Publicado en `main` con su aprobación. No hacer merge ni deploy sin su aprobación. No inventar nombres, cifras ni textos; sin formularios ni datos personales nuevos. Cada fase se entrega con diff y capturas a 1440/768/390.
 - Fase 1: firma del nombre en el hero (`Signature.astro`); escenas de color por sección (sin motivo de marca: Valentina vio demasiadas ondas y se quitaron todas; no volver a ponerlas), y barra en píldora, todo en `src/styles/scenes.css` y solo en el inicio.
 - Animaciones pequeñas (pedido del 28-dic): entrada de las tarjetas, latido de disponibilidad y respuestas al cursor. Valentina descartó el cursor propio y la onda (no volver a ponerlos). Ninguna con `prefers-reduced-motion`.
 - El minificador funde `animation` + `animation-timeline: view()` en un atajo inválido: usar `animation-timeline: var(--tl, view())`. Las animaciones de scroll de la pila en móvil y de las fichas no funcionaban en lo publicado.
@@ -154,6 +154,8 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 - Fase 2: orden del inicio: hero, pila 3D (Valentina la conserva), `MoreProjects` (pila de cartas), `AllProjects` (carrusel con filtros de los 9, además de la pila, a pedido suyo), `HowIWork` (pasos de `home.steps` con hilo), `Marquee` (disciplinas de Contacto › Enfoque), Sobre mí (fondo claro: Valentina lo vio saturado y descartó las herramientas que caen; no volver a ponerlos; personalidad solo con la frase destacada y su trazo), Servicios (sus acordeones son las preguntas frecuentes) y Contacto (tarjeta clara centrada; el fondo vino no le gustó). Titulares por línea en `src/scripts/headlines.ts`. `MiniCard.astro` es la tarjeta de las dos listas nuevas (`ProjectCard.astro` sigue siendo la de la versión clásica y /proyectos).
 
 - Ajustes de Valentina a la fase 2: sin ondas; Contacto en tarjeta clara centrada; `MoreProjects` es la continuación oscura de la pila 3D, a todo el ancho; Sobre mí en el inicio lleva retrato, frase destacada y herramientas por grupos con `ToolTile.astro` (nivel en palabras y rayas, portadas de los proyectos según `connections.ts`). `ToolChip.astro` queda para la página Sobre mí.
+
+- Fase 3: sin contadores ni cifras nuevas; Contacto solo con los enlaces que ya existían. Las tarjetas claras sobre escena oscura usan anillo de foco claro; la banda no se mueve sin JavaScript ni con movimiento reducido; objetivos táctiles de 44 px.
 
 ## Estado actual
 

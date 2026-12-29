@@ -38,6 +38,8 @@
 .xp .scene-ink .deck-card { --ink: #1F1B16; --ink-soft: #57504A; --surface: #FFFFFF; color: var(--ink); }
 .xp .scene-ink .deck-tags li { color: #1F1B16; }
 .xp .scene-ink .pcard { --paper: #FAF7F2; --ink: #1F1B16; --ink-soft: #57504A; --ink-muted: #8A837A; --line: #E4DFD6; }
+/* Las tarjetas claras sobre la escena oscura necesitan un anillo de foco claro. */
+html .xp .scene-ink :is(.deck-card, .pcard):focus-visible { outline: 3px solid #FAF7F2 !important; }
 /* "Más proyectos" continúa la escena de la pila: sin corte ni hueco entre las dos */
 .xp section.more.scene::before { border-radius: 0; animation: none; }
 

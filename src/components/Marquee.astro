@@ -34,9 +34,10 @@ const words = contact.info.find((i) => i.label.es === "Enfoque")!.body[lang].spl
   button[hidden] { display: none; }
   button::after { content: "❚❚"; font-size: 11px; }
   button[aria-pressed="true"]::after { content: "▶"; font-size: 13px; }
-  @media (prefers-reduced-motion: no-preference) {
+  /* Sin JavaScript no hay botón de pausa, así que la banda se queda quieta. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     .belt { animation: band 34s linear infinite; }
-    .band:hover .belt, .band.paused .belt { animation-play-state: paused; }
+    .band:hover .belt, .band:focus-within .belt, .band.paused .belt { animation-play-state: paused; }
   }
   @media (prefers-reduced-motion: reduce) { button { display: none; } }
   @keyframes band { to { transform: translateX(-50%); } }
