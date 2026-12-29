@@ -159,9 +159,9 @@ const awards = heroCards.flatMap(({ project }) => (project.awards ?? []).map((a)
   .group { margin-bottom: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; }
   h4 { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: 20px; font-weight: 600; margin: 0 0 16px; }
   h4 svg { width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: var(--group-tint); fill: none; stroke: var(--group); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .tiles { display: flex; flex-wrap: wrap; gap: 10px; }
-  .tiles li { margin: 0; flex: 1 1 170px; }
-  @media (max-width: 719px) { .group { padding: 14px; } .tiles li { flex-basis: 130px; } }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .tiles li { margin: 0; }
+  @media (max-width: 719px) { .group { padding: 14px; } .tiles { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } }
   .extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
   .extra > div { padding: 20px; border: 1px solid var(--line); border-radius: 22px; }
   .extra h4 { margin-bottom: 8px; }

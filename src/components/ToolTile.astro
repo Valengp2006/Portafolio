@@ -39,8 +39,10 @@ const steps = ({ "básico": 1, "básico-intermedio": 2, "intermedio-avanzado": 3
 
 <style>
   .tile { height: 100%; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); }
-  .tile[open] { border-color: var(--ink); }
-  summary { display: flex; flex-direction: column; gap: 8px; height: 100%; box-sizing: border-box; padding: 12px 14px; cursor: pointer; list-style: none; border-radius: 14px; }
+  .tile[open] { border-color: var(--group); }
+  summary { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 12px 14px; cursor: pointer; list-style: none; border-radius: 14px; }
+  /* Cerrada llena la ficha (portadas abajo); abierta deja sitio a los enlaces dentro del borde. */
+  .tile:not([open]) > summary { height: 100%; }
   summary::-webkit-details-marker { display: none; }
   .name { font-weight: 600; font-size: 14px; line-height: 1.35; }
   .level { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; line-height: 1.35; color: var(--ink-soft); }

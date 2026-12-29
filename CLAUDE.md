@@ -157,6 +157,8 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 
 - Fase 3: sin contadores ni cifras nuevas; Contacto solo con los enlaces que ya existían. Las tarjetas claras sobre escena oscura usan anillo de foco claro; la banda no se mueve sin JavaScript ni con movimiento reducido; objetivos táctiles de 44 px.
 
+- Arreglos tras publicar (publicados el 28-dic-2026): las fichas de herramientas abiertas crecen sin desbordarse y todas tienen el mismo ancho; en las fichas de proyecto, número y título del capítulo van en una línea y la pregunta va alineada a la izquierda, sin comilla gigante.
+
 ## Estado actual
 
 - 31 páginas generadas (es/en); build sin errores, sin enlaces ni imágenes rotas y con la misma estructura en ambos idiomas.

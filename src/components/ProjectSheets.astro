@@ -387,8 +387,9 @@ const { lang } = Astro.props;
   dialog.sheet .vb { padding-top: 24px; padding-bottom: 24px; }
 
   dialog.sheet .vb-chapter { padding-top: clamp(56px, 10vh, 110px); }
-  dialog.sheet .chapter-title { flex-direction: column; align-items: flex-start; gap: 0; border: 0; padding: 0; font-size: clamp(36px, 4.6vw, 64px); line-height: 1.05; }
-  dialog.sheet .chapter-n { font-style: italic; font-weight: 400; font-size: clamp(64px, 8vw, 112px); line-height: 0.9; color: var(--accent); letter-spacing: 0; margin-bottom: -0.08em; opacity: 0.9; }
+  /* Número y título en la misma línea; la pregunta y el texto comparten el borde izquierdo. */
+  dialog.sheet .chapter-title { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; border: 0; padding: 0; font-size: clamp(32px, 4vw, 54px); line-height: 1.1; }
+  dialog.sheet .chapter-n { font-style: italic; font-weight: 400; font-size: 1.25em; line-height: 1; color: var(--accent); letter-spacing: 0; }
   dialog.sheet .vb-label { font-size: 15px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); }
   dialog.sheet :is(.vb-text, .vb-body) { font-size: clamp(18px, 1.7vw, 22px); max-width: 34em; }
 
@@ -397,8 +398,7 @@ const { lang } = Astro.props;
   dialog.sheet .fact-v { font-family: var(--font-display); font-size: 21px; line-height: 1.3; }
 
   /* Frases grandes */
-  dialog.sheet :is(.statement, .big-quote) { font-size: clamp(28px, 3.6vw, 50px); line-height: 1.2; max-width: 19em; margin: 24px auto; border: 0; padding: 0; text-align: center; text-wrap: balance; }
-  dialog.sheet .big-quote::before { content: "“"; display: block; font-size: 2.2em; line-height: 0.6; color: var(--accent); }
+  dialog.sheet :is(.statement, .big-quote) { font-size: clamp(24px, 2.8vw, 38px); line-height: 1.3; max-width: 24em; margin: 8px 0 20px; border: 0; border-left: 4px solid var(--accent); padding: 0 0 0 clamp(16px, 2vw, 28px); text-align: left; text-wrap: balance; }
 
   /* Notas de papel, ligeramente giradas */
   dialog.sheet .cards { --gap: 22px; }
