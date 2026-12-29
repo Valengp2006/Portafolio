@@ -10,7 +10,7 @@ const { lang } = Astro.props;
 const total = String(heroCards.length).padStart(2, "0");
 const num = (i: number) => String(i + 1).padStart(2, "0");
 ---
-<section class="deck" id="proyectos" aria-labelledby="deck-title">
+<section class="deck scene scene-ink" id="proyectos" aria-labelledby="deck-title">
   <div class="deck-pin">
     <div class="deck-head">
       <h2 id="deck-title">{experience.cardsLabel[lang]}</h2>
@@ -111,7 +111,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
         onUpdate: () => render(state.position),
         scrollTrigger: {
           trigger: pin,
-          start: () => `top ${document.querySelector<HTMLElement>(".quick")!.offsetHeight}px`,
+          start: () => `top ${parseFloat(getComputedStyle(document.body).paddingTop)}px`,
           end: () => `+=${last * window.innerHeight * 0.7}`,
           pin: true,
           scrub: 0.4,
@@ -224,7 +224,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
   /* Móvil: versión ligera de la pila; cada tarjeta se asienta al entrar, sin fijar el scroll */
   @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .deck-card { animation: deck-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+      .deck-card { animation: deck-settle linear both; animation-timeline: var(--tl, view()); animation-range: entry 0% entry 80%; }
     }
   }
   @keyframes deck-settle { from { transform: perspective(900px) translateY(36px) rotateX(12deg) scale(0.95); } }

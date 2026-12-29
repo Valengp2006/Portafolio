@@ -12,7 +12,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const awards = heroCards.flatMap(({ project }) => (project.awards ?? []).map((a) => ({ ...a, project: project.title })));
 ---
-<section class="home about" id="sobre-mi" aria-labelledby="about-title">
+<section class="home about scene scene-violet" id="sobre-mi" aria-labelledby="about-title">
   <div class="inner">
     <p class="kicker">{about.eyebrow[lang]}</p>
     <h2 id="about-title">{about.h1[lang]}</h2>
@@ -49,7 +49,7 @@ const awards = heroCards.flatMap(({ project }) => (project.awards ?? []).map((a)
   </div>
 </section>
 
-<section class="home serv" id="servicios" aria-labelledby="serv-title">
+<section class="home serv scene scene-warm" id="servicios" aria-labelledby="serv-title">
   <div class="inner">
     <p class="kicker">{services.eyebrow[lang]}</p>
     <h2 id="serv-title">{services.h1[lang]}</h2>
@@ -68,7 +68,7 @@ const awards = heroCards.flatMap(({ project }) => (project.awards ?? []).map((a)
   </div>
 </section>
 
-<section class="home contact" id="contacto" aria-labelledby="contact-title">
+<section class="home contact scene scene-wine" id="contacto" aria-labelledby="contact-title">
   <div class="inner">
     <p class="kicker">{contact.eyebrow[lang]}</p>
     <h2 id="contact-title">{contact.h1[lang]}</h2>

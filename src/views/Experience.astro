@@ -9,6 +9,8 @@ import HomeSections from "../components/HomeSections.astro";
 import { heroCards } from "../data/experience";
 import { asset, pagePath, other, type Lang } from "../i18n";
 import { experience, home, meta } from "../i18n/copy";
+import Signature from "../components/Signature.astro";
+import "../styles/scenes.css";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -23,9 +25,10 @@ const { lang } = Astro.props;
   <main class="xp">
     <section class="xp-hero" aria-labelledby="xp-title">
       <div class="xp-head">
+        <Signature name={home.name} />
         <h1 id="xp-title">{home.h1[lang]}</h1>
         <p class="xp-tagline">{home.tagline[lang]}</p>
-        <p class="xp-who"><strong>{home.name}</strong> <span>{home.role[lang]}</span></p>
+        <p class="xp-who">{home.role[lang]}</p>
         <p class="xp-badge">{home.badge[lang]}</p>
       </div>
 
@@ -92,15 +95,26 @@ const { lang } = Astro.props;
 
   if (query.matches) start();
   else query.addEventListener("change", () => start(), { once: true });
+
+  // Las tarjetas se inclinan hacia el puntero.
+  document.querySelectorAll<HTMLElement>(".xp-card").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      if (!query.matches) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 16}deg`);
+      card.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - 0.5) * -16}deg`);
+    });
+    card.addEventListener("pointerleave", () => { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); });
+  });
 </script>
 
 <style>
-  .xp-hero { padding: clamp(24px, 3.5vh, 56px) clamp(16px, 4vw, 56px) 48px; max-width: 1320px; margin: 0 auto; }
+  .xp-hero { padding: clamp(12px, 2vh, 40px) clamp(16px, 4vw, 56px) 48px; max-width: 1320px; margin: 0 auto; }
   .xp-head { text-align: center; }
   h1 {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(2.5rem, min(5.6vw, 7.4vh), 5rem);
+    font-size: clamp(2.25rem, min(4.4vw, 5.8vh), 3.75rem);
     line-height: 1.02;
     letter-spacing: -0.015em;
     text-wrap: balance;
@@ -109,7 +123,6 @@ const { lang } = Astro.props;
   }
   .xp-tagline { font-size: clamp(1rem, 1.6vw, 1.125rem); color: var(--ink-soft); margin: 0 0 8px; text-wrap: balance; }
   .xp-who { font-size: 14px; color: var(--ink-soft); margin: 0 0 10px; }
-  .xp-who strong { color: var(--ink); font-weight: 600; margin-right: 8px; }
   .xp-badge {
     display: inline-flex;
     align-items: center;
@@ -125,7 +138,7 @@ const { lang } = Astro.props;
   .xp-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2E9B6F; }
 
   /* Escenario: retrato al centro y tarjetas alrededor */
-  .xp-stage { position: relative; height: clamp(500px, calc(100svh - 370px), 640px); margin-top: 12px; }
+  .xp-stage { position: relative; height: clamp(440px, calc(100svh - 416px), 640px); margin-top: 12px; }
   .xp-lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
   .xp-lines path { stroke: var(--ink-muted); stroke-width: 1; opacity: 0.55; vector-effect: non-scaling-stroke; }
   .xp-portrait {
@@ -133,7 +146,7 @@ const { lang } = Astro.props;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: min(34%, clamp(316px, calc((100svh - 370px) * 0.67), 372px));
+    width: min(34%, clamp(280px, calc((100svh - 416px) * 0.7), 372px));
     height: auto;
     border-radius: 999px 999px 24px 24px;
     box-shadow: 0 30px 60px -30px rgba(31, 27, 22, 0.35);
@@ -175,14 +188,27 @@ const { lang } = Astro.props;
   .xp-card:hover { border-color: var(--accent); }
   .xp-card:focus-visible { outline: 3px solid var(--accent); }
 
+  /* Flotación lenta, cada tarjeta a su ritmo, e inclinación hacia el puntero */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 720px) {
+    .xp-cards li { animation: xp-float 6s ease-in-out infinite alternate; }
+    .xp-cards li:nth-child(2) { animation-duration: 7.2s; animation-delay: -2s; }
+    .xp-cards li:nth-child(3) { animation-duration: 5.4s; animation-delay: -4s; }
+    .xp-cards li:nth-child(4) { animation-duration: 6.6s; animation-delay: -1s; }
+    .xp-cards li:nth-child(5) { animation-duration: 7.8s; animation-delay: -3s; }
+    .xp-cards li:is(:hover, :focus-within) { animation-play-state: paused; }
+  }
+  @keyframes xp-float { from { translate: 0 -5px; } to { translate: 0 7px; } }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .xp-card { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .xp-card { transition: translate 0.25s ease, rotate 0.25s ease; }
+    .xp-card { transition: translate 0.25s ease, rotate 0.25s ease, transform 0.25s ease; }
     .xp-card:hover, .xp-card:focus-visible { translate: 0 -6px; rotate: 0deg; }
   }
 
   /* Móvil: retrato y lista vertical, sin líneas */
   @media (max-width: 719px) {
-    .xp-who strong { display: block; margin: 0 0 2px; }
     .xp-stage { height: auto; margin-top: 32px; }
     .xp-lines { display: none; }
     .xp-portrait { position: static; display: block; transform: none; width: min(52%, 220px); margin: 0 auto 20px; }

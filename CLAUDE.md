@@ -144,6 +144,13 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 - Ilustraciones de Servicios: se conservan; se puede proponer cambiarlas por capturas de los proyectos.
 - Fase 4 (28-dic-2026): QA en Chrome automatizado (ES/EN, 320 a 1440, teclado, movimiento reducido, sin JavaScript, enlaces) y Lighthouse de main contra la rama: sin regresiones. Se corrigió el orden de títulos en Sobre mí y Contacto. La transición entre páginas a veces se omite en la primera visita, igual que en main.
 
+## Mundo interactivo (rama `mundo-interactivo`, sin publicar)
+
+- Pedido de Valentina (28-dic-2026), por fases: 1 firma y escenas (por revisar) · 2 cosas que se manipulan · 3 pulido. No hacer merge ni deploy sin su aprobación. No inventar nombres, cifras ni textos; sin formularios ni datos personales nuevos. Cada fase se entrega con diff y capturas a 1440/768/390.
+- Fase 1: firma del nombre en el hero (`Signature.astro`); escenas de color por sección, motivo de marca (onda, provisional: también hay estrella e hilo), y barra en píldora, todo en `src/styles/scenes.css` y solo en el inicio.
+- Animaciones pequeñas (pedido del 28-dic): entrada de las tarjetas, latido de disponibilidad, onda de los titulares y respuestas al cursor. Valentina descartó el cursor propio y la onda en las secciones de proyectos (no volver a ponerlos). Ninguna con `prefers-reduced-motion`.
+- El minificador funde `animation` + `animation-timeline: view()` en un atajo inválido: usar `animation-timeline: var(--tl, view())`. Las animaciones de scroll de la pila en móvil y de las fichas no funcionaban en lo publicado.
+
 ## Estado actual
 
 - 31 páginas generadas (es/en); build sin errores, sin enlaces ni imágenes rotas y con la misma estructura en ambos idiomas.
@@ -152,6 +159,7 @@ Cada vez que un agente cambie contenido, estructura, textos o tome una decisión
 
 ## Pendientes
 
+- Confirmar el motivo de marca (onda, estrella o hilo) y los colores de las escenas (violeta y vino salen de los acentos de Cosmos y MUSE).
 - Datos [PENDIENTE] (ocultos en el sitio): Dissonance (fecha y perfil de las pruebas, cuáles dos puzzles quedaron, cambios en VR, aprendizaje como directora creativa); MUSE (materia, qué no fue suyo, cambios tras las pruebas); Orquesta (pruebas con personas, aprendizajes); Pasos (pruebas con personas); Cosmos (materia, resultados medidos).
 - Hablar con el equipo sobre los créditos publicados en el sitio de Dissonance (página de Equipo).
 - Portadas finales de los proyectos, fotos de Cosmos en mejor calidad, remoto local de `hechizos-disney` al repo `encantar`, actualizar CV y LinkedIn.

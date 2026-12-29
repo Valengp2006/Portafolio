@@ -1,0 +1,37 @@
+---
+// El nombre como firma: se traza y luego se rellena. Sin JavaScript o con movimiento
+// reducido se ve completo desde el principio. El nombre real va en texto para lectores de pantalla.
+interface Props { name: string }
+const { name } = Astro.props;
+---
+<p class="sign">
+  <span class="sign-sr">{name}</span>
+  <svg viewBox="0 0 760 112" aria-hidden="true" focusable="false">
+    <text x="380" y="74" text-anchor="middle">{name}</text>
+    <path pathLength="1" d="M250 98 C268 82 286 82 304 98 S340 114 358 98 S394 82 412 98 S448 114 466 98 Q488 80 510 90" />
+  </svg>
+</p>
+
+<script>
+  // La firma empieza cuando la tipografía ya está lista (o a los 1,2 s si tarda).
+  const sign = document.querySelector<HTMLElement>(".sign");
+  if (sign) Promise.race([document.fonts.load('italic 400 72px "Fraunces"'), new Promise((r) => setTimeout(r, 1200))]).finally(() => sign.classList.add("go"));
+</script>
+
+<style>
+  .sign { margin: 0 auto 6px; width: min(430px, 100%); }
+  .sign-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  text { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 70px; fill: var(--ink); stroke: var(--ink); stroke-width: 0.6; }
+  path { fill: none; stroke: var(--accent-cosmos); stroke-width: 3; stroke-linecap: round; }
+
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    text { fill-opacity: 0; stroke-width: 1.2; stroke-dasharray: 420; stroke-dashoffset: 420; }
+    path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .go text { animation: sign-draw 1.7s ease-in-out forwards, sign-fill 0.6s ease 1.4s forwards; }
+    .go path { animation: sign-line 0.7s ease-out 1.7s forwards; }
+  }
+  @keyframes sign-draw { to { stroke-dashoffset: 0; } }
+  @keyframes sign-fill { to { fill-opacity: 1; stroke-width: 0; } }
+  @keyframes sign-line { to { stroke-dashoffset: 0; } }
+</style>

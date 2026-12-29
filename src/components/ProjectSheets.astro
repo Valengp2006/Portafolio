@@ -430,7 +430,7 @@ const { lang } = Astro.props;
   /* Al entrar en pantalla, las copias se asientan (solo con movimiento permitido) */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      dialog.sheet :is(.gallery-grid figure, .cards .card, .col, .award-card) { animation: sheet-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+      dialog.sheet :is(.gallery-grid figure, .cards .card, .col, .award-card) { animation: sheet-settle linear both; animation-timeline: var(--tl, view()); animation-range: entry 0% entry 70%; }
     }
   }
   @keyframes sheet-settle { from { transform: translateY(48px) rotate(3deg) scale(0.96); } }
